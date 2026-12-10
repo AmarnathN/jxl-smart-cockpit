@@ -4,14 +4,14 @@
 <meta name="apple-mobile-web-app-title" content="Smart Cockpit">
 <title>Smart Cockpit</title><link rel="stylesheet" href="sound.css">
 <link rel="stylesheet" href="cockpit.css"></head><body>
-<nav aria-label="Primary"><a href="#home" data-nav="home"><b aria-hidden="true">▦</b>Home</a><a href="#media" data-nav="media"><b aria-hidden="true">♫</b>Media</a><a href="#navigation" data-nav="navigation"><b aria-hidden="true">➤</b>Navigation</a><a href="#vehicle" data-nav="vehicle"><b aria-hidden="true">◉</b>Vehicle</a><a href="#apps" data-nav="apps"><b aria-hidden="true">▤</b>Apps</a><a href="#settings" data-nav="settings"><b aria-hidden="true">⚙</b>Settings</a></nav>
+<nav aria-label="Primary"><a href="#home" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10 4v16m0-8h11"/></svg>Home</a><a href="#media" data-nav="media"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6.5" cy="17.5" rx="2.5" ry="2"/><ellipse cx="17.5" cy="15.5" rx="2.5" ry="2"/></svg>Media</a><a href="#navigation" data-nav="navigation"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m20 4-6.5 16-2.8-7-7-2.8z"/></svg>Navigation</a><a href="#vehicle" data-nav="vehicle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 11 2-6h12l2 6M3 17v-5l2-2h14l2 2v5H3zm2 0v2m14-2v2M6 14h2m8 0h2"/></svg>Vehicle</a><a href="#apps" data-nav="apps"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Apps</a><a href="#settings" data-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h8m5 0h3M4 17h3m5 0h8"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg>Settings</a></nav>
 <main><header><h1 id="pageTitle">Smart Cockpit</h1><button id="edit">Edit layout</button><a id="linkStatus" href="#connection">Standalone</a><span id="date"></span><strong id="clock"></strong></header>
 <div id="content">
 <article id="home" class="page">
 <div id="editor" hidden><label>First pane <select id="first"></select></label><label>Second pane <select id="second"></select></label><label>Split <input id="share" aria-label="Split size" type="range" min="30" max="70" value="55"></label><button id="done">Done</button></div>
 <div id="split">
 <section class="tile vinyl" id="tile-media"><small>Media</small><div><h2 id="homeTrack">Ready to play</h2><a class="action" href="#media">Choose music</a><button id="homePlay" hidden>Play</button></div></section>
-<section class="tile atlas" id="tile-navigation"><small>Navigation</small><div><h2>Where to?</h2><a class="action" href="#navigation">Destination</a></div></section>
+<section class="tile atlas" id="tile-navigation"><small>Navigation</small><div><h2>Where to?</h2><a class="action" href="#navigation">Choose destination</a></div></section>
 <section class="tile" id="tile-clock" hidden><small>Clock</small><div><h2 id="largeTime"></h2><p id="largeDate"></p></div></section>
 <section class="tile" id="tile-vehicle" hidden><small>Vehicle</small><div><h2>No OBD readings</h2><a class="action" href="#vehicle">Vehicle status</a></div></section>
 </div></article>
@@ -33,7 +33,31 @@
 <div class="buttons" id="presets"></div><div class="bands" id="bands"></div></section></div></article>
 <article class="page" id="vehicle" hidden><section><h2>Vehicle telemetry</h2><p>No OBD adapter connected to this dashboard.</p></section></article>
 <article class="page" id="apps" hidden><section><h2>Application shortcuts</h2><div class="buttons"><a class="action" href="https://music.youtube.com/">YouTube Music ↗</a><a class="action" href="https://open.spotify.com/">Spotify ↗</a><a class="action" href="https://www.jiosaavn.com/">JioSaavn ↗</a></div><a class="action" href="https://www.google.com/maps">Google Maps ↗</a></section></article>
-<article class="page" id="settings" hidden><section><h2>Appearance</h2><button id="night">Night</button><button id="day">Day</button></section><section><h2>Dashboard</h2><a href="#home" class="action">Home layout</a><a href="#connection" class="action">Connection</a></section></article>
+<article class="page" id="settings" hidden>
+  <div class="preferences">
+    <section aria-labelledby="appearanceTitle">
+      <h2 id="appearanceTitle">Appearance</h2>
+      <div class="theme-options" role="group" aria-labelledby="appearanceTitle">
+        <button id="day" class="theme-choice" type="button">
+          <span class="theme-preview day-preview" aria-hidden="true"><i class="preview-rail"></i><i class="preview-record"></i><i class="preview-compass"></i></span>
+          <span class="theme-name">Day<i aria-hidden="true"></i></span>
+        </button>
+        <button id="night" class="theme-choice" type="button">
+          <span class="theme-preview night-preview" aria-hidden="true"><i class="preview-rail"></i><i class="preview-record"></i><i class="preview-compass"></i></span>
+          <span class="theme-name">Night<i aria-hidden="true"></i></span>
+        </button>
+      </div>
+    </section>
+    <section aria-labelledby="cockpitSettingsTitle">
+      <h2 id="cockpitSettingsTitle">Cockpit</h2>
+      <div class="preference-list">
+        <a href="#home">Home layout<span aria-hidden="true">›</span></a>
+        <a href="#sound">Sound settings<span aria-hidden="true">›</span></a>
+        <a href="#connection">JXL connection<span aria-hidden="true">›</span></a>
+      </div>
+    </section>
+  </div>
+</article>
 <article class="page" id="connection" hidden><section><h2>JXL connection</h2><div id="launchLocal"><label>Companion private IPv4 <input id="webIp" inputmode="decimal" maxlength="15" autocomplete="off"></label>
 <a id="openLocal" class="action" target="_self" hidden>Open local dashboard</a>
 <p>Dashboard address: <strong id="localAddress">https://&lt;Companion IP&gt;:8444/</strong></p></div>
@@ -45,5 +69,5 @@
 <p id="setupMessage" role="status"></p></section></article>
 <article class="page" id="radio" hidden><section><h2>FM radio</h2><p>The JXL tuner is unavailable in this browser.</p></section></article>
 </div>
-<footer><a id="liveLevel" hidden href="#sound" class="action"></a><strong>Player volume <output id="level"></output><small> / 30</small></strong><button id="down" aria-label="Decrease player volume">−</button><button id="up" aria-label="Increase player volume">+</button><button id="mute" aria-pressed="false">Mute</button><a href="#sound" class="action">Sound</a></footer>
+<footer><a id="liveLevel" hidden href="#sound" class="action"></a><strong class="volume-label">Player volume <output id="level"></output><small> / 30</small></strong><button id="down" aria-label="Decrease player volume">−</button><button id="up" aria-label="Increase player volume">+</button><button id="mute" aria-pressed="false">Mute</button><a href="#sound" class="action">Sound</a></footer>
 </main><script src="sound.js" defer></script><script src="dashboard.js" defer></script><script src="companion.js" defer></script></body></html>
