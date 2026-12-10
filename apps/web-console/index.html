@@ -35,7 +35,8 @@
 <article class="page" id="apps" hidden><section><h2>Application shortcuts</h2><div class="buttons"><a class="action" href="https://music.youtube.com/">YouTube Music ↗</a><a class="action" href="https://open.spotify.com/">Spotify ↗</a><a class="action" href="https://www.jiosaavn.com/">JioSaavn ↗</a></div><a class="action" href="https://www.google.com/maps">Google Maps ↗</a></section></article>
 <article class="page" id="settings" hidden><section><h2>Appearance</h2><button id="night">Night</button><button id="day">Day</button></section><section><h2>Dashboard</h2><a href="#home" class="action">Home layout</a><a href="#connection" class="action">Connection</a></section></article>
 <article class="page" id="connection" hidden><section><h2>JXL connection</h2><div id="launchLocal"><label>Companion private IPv4 <input id="webIp" inputmode="decimal" maxlength="15" autocomplete="off"></label>
-<button id="openLocal">Open local dashboard</button></div>
+<a id="openLocal" class="action" target="_self" hidden>Open local dashboard</a>
+<p>Dashboard address: <strong id="localAddress">https://&lt;Companion IP&gt;:8444/</strong></p></div>
 <div id="localSetup" hidden><p id="pairStatus" role="status"></p><form id="webPair" hidden>
 <label>Scan Companion QR photo <input id="webQr" type="file" accept="image/*"></label>
 <p id="scanNote" role="status">Take a close-up photo or choose an image. The QR is read by your JXL over the hotspot.</p>

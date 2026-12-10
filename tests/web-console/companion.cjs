@@ -6,7 +6,7 @@ function start(local) {
   const nodes = {}, requests = [], timers = new Map();
   let index = 0;
   function node() {
-    return {hidden:false, children:[], appendChild(v){this.children.push(v);},
+    return {hidden:false,value:'',removeAttribute(k){delete this[k];}, children:[], appendChild(v){this.children.push(v);},
       set textContent(v){this.text=v;this.children=[];},get textContent(){return this.text;}};
   }
   const document = {hidden:false,getElementById(id){return nodes[id] || (nodes[id]=node());},
@@ -25,14 +25,19 @@ function start(local) {
     setTimeout(fn,ms){timers.set(++index,{fn,ms});return index;},clearTimeout(i){timers.delete(i);}});
   return {nodes, requests, document,location, run(ms){const pair=[...timers].find(([,v])=>v.ms===ms);assert(pair);timers.delete(pair[0]);pair[1].fn();}};
 }
+const markup=fs.readFileSync(__dirname+'/../../apps/web-console/index.html','utf8');
+assert.match(markup, /<a\b[^>]*id="openLocal"[^>]*target="_self"/);
 const hosted=start(false);
 assert.equal(hosted.requests.length,0);
-hosted.nodes.webIp={value:'https://elsewhere'};
-hosted.nodes.openLocal.onclick();
-assert.equal(hosted.location.next,undefined);
-hosted.nodes.webIp.value='192.168.1.20';
-hosted.nodes.openLocal.onclick();
-assert.equal(hosted.location.next,'https://192.168.1.20:8444/#connection');
+const ip=hosted.nodes.webIp, link=hosted.nodes.openLocal;
+assert.equal(link.hidden,true);
+ip.value='192.168.1.20'; ip.oninput();
+assert.equal(link.hidden,false);
+assert.equal(link.href,'https://192.168.1.20:8444/#connection');
+assert.equal(hosted.nodes.localAddress.textContent,'https://192.168.1.20:8444/');
+ip.value='https://elsewhere'; ip.onchange();
+assert.equal(link.hidden,true);
+assert.equal(link.href,undefined);
 const s=start(true), n=s.nodes, last=()=>s.requests.at(-1);
 assert.equal(last().path,'/web/session');
 last().reply(401,{error:'no_pairing'});

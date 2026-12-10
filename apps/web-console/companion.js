@@ -9,12 +9,21 @@
        (octets[0] === 192 && octets[1] === 168));
   }
   var local = location.protocol === 'https:' && location.port === '8444' && privateIp(location.hostname);
-  el('openLocal').onclick = function () {
-    var ip = el('webIp').value.trim();
-    if (!privateIp(ip)) { el('setupMessage').textContent = 'Enter the private IPv4 address shown by Companion.'; return; }
-    location.assign('https://' + ip + ':8444/#connection');
-  };
-  if (!local) return;
+  if (!local) {
+    var input = el('webIp'), link = el('openLocal');
+    function updateAddress() {
+      var ip = input.value.trim(), valid = privateIp(ip);
+      link.hidden = !valid;
+      var address = valid ? 'https://' + ip + ':8444/' : '';
+      el('localAddress').textContent = address || 'https://<Companion IP>:8444/';
+      if (valid) link.href = address + '#connection';
+      else link.removeAttribute('href');
+      el('setupMessage').textContent = ip && !valid ? 'Enter the private IPv4 address shown by Companion.' : '';
+    }
+    input.oninput = input.onchange = updateAddress;
+    updateAddress();
+    return;
+  }
   el('launchLocal').hidden = true;
   el('localSetup').hidden = false;
   el('jxlSound').hidden = false;
