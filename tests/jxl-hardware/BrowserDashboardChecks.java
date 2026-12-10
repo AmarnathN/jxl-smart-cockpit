@@ -23,6 +23,23 @@ public final class BrowserDashboardChecks {
         return out.toString("UTF-8");
     }
 
+    private static String scan(String payloadEndpoint, String code, long expiry, String origin) throws Exception {
+        String endpoint = "https://192.168.1.10:8443/v2/enroll", pin = new String(new char[64]).replace('\0', 'a');
+        com.google.zxing.common.BitMatrix qr = EnrollmentQr.encode(payloadEndpoint, pin, code, expiry);
+        int side = LocalHttp.QR_SIDE;
+        byte[] pixels = new byte[LocalHttp.QR_BYTES];
+        java.util.Arrays.fill(pixels, (byte)255);
+        for (int y=0; y<qr.getHeight(); y++) for (int x=0; x<qr.getWidth(); x++)
+            if (qr.get(x,y)) pixels[(y+12)*side+x+12]=0;
+        String headers = "POST /web/scan HTTP/1.1\r\nHost: "+HOST+"\r\nOrigin: "+origin+
+                "\r\nX-Cockpit-Web: 1\r\nContent-Type: application/octet-stream\r\nContent-Length: "+pixels.length+"\r\n\r\n";
+        LocalHttp req = LocalHttp.read(new ByteArrayInputStream(headers.getBytes(StandardCharsets.US_ASCII)),System.nanoTime()+1000000000,true);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        now += 2000;
+        web.scan(req, new ByteArrayInputStream(pixels), out, auth, endpoint, pin, () -> now);
+        return out.toString("UTF-8");
+    }
+
     public static void main(String[] args) throws Exception {
         String header="X-Cockpit-Web: 1\r\n";
         assert call("GET /",HOST,"").endsWith("index.html");
@@ -31,9 +48,18 @@ public final class BrowserDashboardChecks {
         assert call("POST /web/session",HOST,"").startsWith("HTTP/1.1 403");
         assert call("POST /web/session",HOST,header+"Origin: https://other.invalid\r\n").startsWith("HTTP/1.1 403");
         assert call("POST /web/session",HOST,header).contains("no_pairing");
-        String enroll=header+"X-Enrollment-Code: "+auth.regenerate(now)+"\r\n";
+        String code = auth.regenerate(now), endpoint = "https://192.168.1.10:8443/v2/enroll";
+        long future = System.currentTimeMillis()+300000;
+        String origin = "https://"+HOST;
+        assert scan(endpoint,code,future,"https://other.invalid").contains("scan_denied");
+        assert scan(endpoint,code,System.currentTimeMillis()-1,origin).contains("invalid_qr");
+        assert scan("https://192.168.1.11:8443/v2/enroll",code,future,origin).contains("invalid_qr");
+        assert scan(endpoint,code,future,origin).endsWith("{\"token\":\""+code+"\"}");
+        assert auth.canEnroll();
+        String enroll=header+"X-Enrollment-Code: "+code+"\r\n";
         assert call("POST /web/enroll",HOST,header).startsWith("HTTP/1.1 403");
         String res=call("POST /web/enroll",HOST,enroll);
+        assert scan(endpoint,code,future,origin).contains("scan_denied");
         assert res.startsWith("HTTP/1.1 200") && res.contains("jxl_web_device="+saved+";");
         assert res.contains("Secure; HttpOnly; SameSite=Strict") && !res.split("\r\n\r\n")[1].contains(saved);
         assert call("POST /web/enroll",HOST,enroll).contains("enrollment_denied");

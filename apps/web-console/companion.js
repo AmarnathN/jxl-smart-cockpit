@@ -28,7 +28,7 @@
     el('observedVolume').textContent = 'Waiting for current JXL state';
   }
   function status(text) { el('linkStatus').textContent = el('pairStatus').textContent = text; }
-  function request(method, path, extra, callback) {
+  function request(method, path, extra, callback, body) {
     var xhr = new XMLHttpRequest(), ticket = epoch;
     xhr.open(method, path, true);
     xhr.timeout = 5000;
@@ -44,7 +44,7 @@
     }
     activeRequest = xhr;
     xhr.onload = xhr.onerror = xhr.ontimeout = finish;
-    xhr.send(null);
+    xhr.send(body || null);
   }
   function schedule(delay) {
     clearTimeout(timer);
@@ -89,6 +89,49 @@
   }
   el('retryLink').onclick = function () {
     stop(); session = ''; needsPair = false; el('webPair').hidden = true; status('Connecting'); poll();
+  };
+  el('webQr').onchange = function () {
+    var input = this, file = input.files && input.files[0], ticket = epoch;
+    input.value = '';
+    if (!file || busy || activeRequest || !needsPair) return;
+    var note = el('scanNote');
+    el('webCode').value = '';
+    if (!window.URL || !window.URL.createObjectURL || file.size > 16 * 1024 * 1024) {
+      note.textContent = 'Choose a smaller QR photo or enter the code below.'; return;
+    }
+    busy = true;
+    note.textContent = 'Reading QR photo…';
+    var url = window.URL.createObjectURL(file), img = new Image();
+    function failed() {
+      if (ticket !== epoch) return;
+      busy = false;
+      note.textContent = 'Could not read a current Companion QR. Try a close-up or enter the code.';
+    }
+    img.onerror = function () { window.URL.revokeObjectURL(url); failed(); };
+    img.onload = function () {
+      window.URL.revokeObjectURL(url);
+      if (ticket !== epoch || !needsPair || document.hidden) return;
+      try {
+        var side = 384, canvas = document.createElement('canvas');
+        canvas.width = canvas.height = side;
+        var ctx = canvas.getContext('2d'), scale = side / Math.max(img.width, img.height);
+        var w = img.width * scale, h = img.height * scale;
+        ctx.fillStyle = '#fff'; ctx.fillRect(0,0,side,side);
+        ctx.drawImage(img,(side-w)/2,(side-h)/2,w,h);
+        var rgba = ctx.getImageData(0,0,side,side).data, gray = new Uint8Array(side*side);
+        for (var i=0; i<gray.length; i++) {
+          var j=i*4; gray[i]=(rgba[j]+2*rgba[j+1]+rgba[j+2]) >>> 2;
+        }
+        request('POST','/web/scan',{'Content-Type':'application/octet-stream'},function (status,data) {
+          busy = false;
+          if (status === 200 && typeof data.token === 'string' && /^[A-Za-z0-9_-]{32}$/.test(data.token)) {
+            el('webCode').value = data.token;
+            note.textContent = 'QR verified. Select Pair while parked to continue.';
+          } else { failed(); }
+        }, gray.buffer);
+      } catch (error) { failed(); }
+    };
+    img.src = url;
   };
   el('webPair').onsubmit = function (event) {
     event.preventDefault();

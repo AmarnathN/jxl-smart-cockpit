@@ -10,17 +10,18 @@ function start(local) {
       set textContent(v){this.text=v;this.children=[];},get textContent(){return this.text;}};
   }
   const document = {hidden:false,getElementById(id){return nodes[id] || (nodes[id]=node());},
-    createElement:node,addEventListener(_,fn){this.visibility=fn;}};
+    createElement(tag){return tag==='canvas'?{getContext:()=>({fillRect(){},drawImage(){},getImageData:()=>({data:new Uint8Array(384*384*4)})})}:node();},addEventListener(_,fn){this.visibility=fn;}};
   class Request {
     constructor(){this.headers={};}
     open(method,path){this.method=method;this.path=path;}
     setRequestHeader(k,v){this.headers[k]=v;}
-    send(){requests.push(this);}
+    send(body){this.body=body;requests.push(this);}
     abort(){}
     reply(code,data){this.status=code;this.responseText=JSON.stringify(data);this.onload();}
   }
   const location = {protocol:'https:', hostname:local?'10.0.0.5':'dashboard.example',port:local?'8444':'',assign(url){this.next=url;}};
-  vm.runInNewContext(src,{document,location,XMLHttpRequest:Request,window:{confirm:()=>true},
+  vm.runInNewContext(src,{document,location,XMLHttpRequest:Request,Image:class {set src(v){this.width=this.height=360;this.onload();}},
+    window:{confirm:()=>true,URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}}},
     setTimeout(fn,ms){timers.set(++index,{fn,ms});return index;},clearTimeout(i){timers.delete(i);}});
   return {nodes, requests, document,location, run(ms){const pair=[...timers].find(([,v])=>v.ms===ms);assert(pair);timers.delete(pair[0]);pair[1].fn();}};
 }
@@ -36,7 +37,17 @@ const s=start(true), n=s.nodes, last=()=>s.requests.at(-1);
 assert.equal(last().path,'/web/session');
 last().reply(401,{error:'no_pairing'});
 assert.equal(n.webPair.hidden,false);
-n.webCode={value:'a'.repeat(32)};
+n.webCode={value:''};
+n.webQr.files=[{size:1000}];
+n.webQr.onchange();
+assert.equal(last().path,'/web/scan');
+assert.equal(last().body.byteLength,384*384);
+last().reply(422,{error:'invalid_qr'});
+assert.equal(n.webCode.value,'');
+n.webQr.onchange();
+last().reply(200,{token:'a'.repeat(32)});
+assert.equal(n.webCode.value,'a'.repeat(32));
+assert.equal(last().path,'/web/scan');
 n.webPair.onsubmit({preventDefault(){}});
 assert.equal(last().path,'/web/enroll');
 assert.equal(n.webCode.value,'');

@@ -97,9 +97,14 @@ final class SecureApi implements AutoCloseable {
         try (SSLSocket client = socket) {
             client.setSoTimeout(2500);
             client.startHandshake();
-            LocalHttp request = LocalHttp.read(client.getInputStream(), System.nanoTime() + 2500000000L);
+            LocalHttp request = LocalHttp.read(client.getInputStream(), System.nanoTime() + 2500000000L, browser);
             String peer = client.getInetAddress().getHostAddress();
             if (browser) {
+                if ("/web/scan".equals(request.target)) {
+                    dashboard.scan(request, client.getInputStream(), client.getOutputStream(), authority,
+                            endpoint, fingerprint, android.os.SystemClock::elapsedRealtime);
+                    return;
+                }
                 dashboard.serve(request, client.getOutputStream(), r -> {
                     Result result = route(r, peer);
                     return new TrustProtocol.Reply(result.status(), result.json());

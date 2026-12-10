@@ -49,6 +49,13 @@ public final class LocalHttp {
     }
 
     public static LocalHttp read(InputStream input, long deadlineNanos) throws IOException {
+        return read(input, deadlineNanos, false);
+    }
+
+    public static final int QR_SIDE = 384;
+    public static final int QR_BYTES = QR_SIDE * QR_SIDE;
+
+    public static LocalHttp read(InputStream input, long deadlineNanos, boolean browser) throws IOException {
         String[] first = line(input, deadlineNanos).split(" ", -1);
         if (first.length != 3 || !first[2].equals("HTTP/1.1")
                 || !(first[0].equals("GET") || first[0].equals("POST")) || !first[1].startsWith("/")) {
@@ -59,7 +66,9 @@ public final class LocalHttp {
             String field = line(input, deadlineNanos);
             if (field.isEmpty()) {
                 String length = headers.get("content-length");
-                if (headers.containsKey("transfer-encoding") || (length != null && !length.equals("0"))) {
+                boolean qr = browser && "POST".equals(first[0]) && "/web/scan".equals(first[1])
+                        && Integer.toString(QR_BYTES).equals(length);
+                if (headers.containsKey("transfer-encoding") || (!qr && length != null && !length.equals("0"))) {
                     throw new IOException("Request body is unsupported");
                 }
                 return new LocalHttp(first[0], first[1], headers);

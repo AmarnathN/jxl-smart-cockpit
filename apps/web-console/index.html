@@ -37,7 +37,9 @@
 <article class="page" id="connection" hidden><section><h2>JXL connection</h2><div id="launchLocal"><label>Companion private IPv4 <input id="webIp" inputmode="decimal" maxlength="15" autocomplete="off"></label>
 <button id="openLocal">Open local dashboard</button></div>
 <div id="localSetup" hidden><p id="pairStatus" role="status"></p><form id="webPair" hidden>
-<label>One-time enrollment code <input type="password" id="webCode" maxlength="32" autocomplete="off" required></label>
+<label>Scan Companion QR photo <input id="webQr" type="file" accept="image/*"></label>
+<p id="scanNote" role="status">Take a close-up photo or choose an image. The QR is read by your JXL over the hotspot.</p>
+<label>Or enter the one-time enrollment code <input type="password" id="webCode" maxlength="32" autocomplete="off" required></label>
 <button>Pair while parked</button></form><button id="retryLink">Reconnect</button></div>
 <p id="setupMessage" role="status"></p></section></article>
 <article class="page" id="radio" hidden><section><h2>FM radio</h2><p>The JXL tuner is unavailable in this browser.</p></section></article>

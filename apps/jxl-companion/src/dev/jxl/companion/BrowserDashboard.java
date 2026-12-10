@@ -20,6 +20,49 @@ final class BrowserDashboard {
 
     BrowserDashboard(String host, Assets assets) { this.host = host; this.assets = assets; }
 
+    private long nextScan;
+    private synchronized boolean admitScan(long now) {
+        if (now < nextScan) return false;
+        nextScan = now + 1500;
+        return true;
+    }
+
+    void scan(LocalHttp req, InputStream input, OutputStream out, TrustProtocol authority,
+              String endpoint, String fingerprint, java.util.function.LongSupplier elapsed) throws IOException {
+        String status = "403 Forbidden", json = "{\"error\":\"scan_denied\"}";
+        if (host.equals(req.header("host")) && (req.header("origin") == null || ("https://" + host).equals(req.header("origin")))
+                && "1".equals(req.header("x-cockpit-web")) && "POST".equals(req.method)
+                && "/web/scan".equals(req.target) && "application/octet-stream".equals(req.header("content-type"))
+                && Integer.toString(LocalHttp.QR_BYTES).equals(req.header("content-length"))
+                && authority.scanWindowOpen(elapsed.getAsLong()) && admitScan(elapsed.getAsLong())) {
+            byte[] pixels = new byte[LocalHttp.QR_BYTES];
+            long deadline = elapsed.getAsLong() + 4000;
+            for (int pos = 0; pos < pixels.length;) {
+                int count = input.read(pixels, pos, pixels.length - pos);
+                if (count <= 0 || elapsed.getAsLong() >= deadline) throw new IOException("Incomplete scan");
+                pos += count;
+            }
+            status = "422 Unprocessable Entity"; json = "{\"error\":\"invalid_qr\"}";
+            try {
+                int side = LocalHttp.QR_SIDE;
+                com.google.zxing.LuminanceSource image = new com.google.zxing.PlanarYUVLuminanceSource(
+                        pixels, side, side, 0, 0, side, side, false);
+                String qr = new com.google.zxing.qrcode.QRCodeReader().decode(new com.google.zxing.BinaryBitmap(
+                        new com.google.zxing.common.HybridBinarizer(image))).getText();
+                // Accept only the exact enrollment format emitted by this Companion identity.
+                String prefix = EnrollmentQr.prefix(endpoint, fingerprint);
+                if (qr.startsWith(prefix) && qr.substring(prefix.length()).matches("[A-Za-z0-9_-]{32}\",\"expiresAt\":[0-9]{13}\\}")) {
+                    String code = qr.substring(prefix.length(), prefix.length() + 32);
+                    long expires = Long.parseLong(qr.substring(qr.length() - 14, qr.length() - 1));
+                    if (expires > System.currentTimeMillis() && authority.isActiveCode(code, elapsed.getAsLong())) {
+                        status = "200 OK"; json = "{\"token\":\"" + code + "\"}";
+                    }
+                }
+            } catch (com.google.zxing.ReaderException unreadable) { /* Return the generic scan error. */ }
+        }
+        respond(out, status, "application/json", "", bytes(json));
+    }
+
     void serve(LocalHttp req, OutputStream out, Router router) throws IOException {
         String status = "403 Forbidden", type = "application/json", cookie = "";
         byte[] data = bytes("{\"error\":\"browser_request_denied\"}");
@@ -63,10 +106,14 @@ final class BrowserDashboard {
                 if (result != null) { status = result.status; data = bytes(result.json); }
             }
         }
+        respond(out, status, type, cookie, data);
+    }
+
+    private static void respond(OutputStream out, String status, String type, String cookie, byte[] data) throws IOException {
         String headers = "HTTP/1.1 " + status + "\r\nContent-Type: " + type + "\r\nCache-Control: no-store"
                 + "\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer"
                 + "\r\nContent-Security-Policy: default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none';"
-                + " frame-ancestors 'none'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; form-action https://www.google.com"
+                + " frame-ancestors 'none'; img-src 'self' blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; form-action https://www.google.com"
                 + cookie + "\r\nConnection: close\r\nContent-Length: " + data.length + "\r\n\r\n";
         out.write(bytes(headers)); out.write(data); out.flush();
     }

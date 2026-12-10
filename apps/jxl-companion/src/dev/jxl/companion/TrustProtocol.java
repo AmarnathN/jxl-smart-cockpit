@@ -42,6 +42,8 @@ final class TrustProtocol {
                 java.security.MessageDigest.isEqual(token, ("Bearer " + code).getBytes(StandardCharsets.US_ASCII));
     }
 
+    synchronized boolean scanWindowOpen(long now) { return !enrolled && now < expires; }
+
     boolean current(LocalHttp request, long now) { return sessions.accepts(request, now); }
 
     synchronized Reply authorize(LocalHttp request, long now) {
