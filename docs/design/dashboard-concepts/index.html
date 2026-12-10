@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smart Cockpit · Dashboard design review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101815;color:#ecf2ed;font:16px system-ui,sans-serif}main{max-width:1250px;margin:auto;padding:20px}header,nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap}h1{font-size:22px;margin:0 auto 0 0}select{font:inherit;background:#23332e;color:white;padding:8px;border:1px solid #688277;border-radius:5px}label{display:flex;align-items:center;gap:8px}img{width:100%;height:auto;display:block;border:1px solid #405149}figure{margin:18px 0}figcaption,p{color:#c2d0ca;margin:12px 0;line-height:1.5}nav{margin-top:18px}a{color:#9addcb}
+</style><main><header><h1>Smart Cockpit · Dashboard review</h1><a href="split.html">Try the adjustable split layout</a><a href="Dashboard%20concepts.pdf">View all 12 boards as PDF</a></header><nav>
+<label>Direction <select id="direction"><option value="A">A · Minimalist OEM</option><option value="B">B · Navigation split-screen</option><option value="C">C · Media and vehicle</option></select></label>
+<label>Theme <select id="theme"><option>night</option><option>day</option></select></label>
+<label>JXL <select id="link"><option>connected</option><option>disconnected</option></select></label>
+</nav><figure><img id="board" src="A-night-connected.png" width="1180" height="820" alt="Minimalist OEM dashboard concept"><figcaption id="caption" aria-live="polite"></figcaption></figure>
+<p>All boards use the 1180 × 820 logical-point iPad Air landscape viewport. The clock, saved destinations, media, permissions and readings are design fixtures. The turntable illustration marks idle media. The navigation arrow is a static symbol. OBD, phone media and the JXL control link have independent availability.</p>
+<p>Media contains Music, Bluetooth and FM. Settings contains connection management and parked setup. Sound opens from the audio bar. In connected examples a fresh gain reading is available and a single increment is authorized. Other writes stay disabled. Offline, Sound can show availability; device-dependent actions stay locked.</p></main>
+<script>
+const get=id=>document.getElementById(id);
+function update(){const direction=get('direction'), code=direction.value,theme=get('theme').value,state=get('link').value;
+get('board').src=code+'-'+theme+'-'+state+'.png';get('board').alt=direction.selectedOptions[0].text+', '+theme+', JXL '+state;
+get('caption').textContent=({A:'The clock anchors the left side. Two saved trips sit within reach and the right side belongs to music.',B:'Saved destinations and external Maps launch take priority. The media lane can keep playing even with JXL disconnected.',C:'A panoramic player sits above independent OBD readings and saved destinations. The upper navigation strip frees the full width for artwork.'})[code];}
+document.querySelectorAll('select').forEach(el=>el.addEventListener('change',update));update();</script></html>

@@ -1,0 +1,13 @@
+/system/priv-app/CarSetting/CarSetting.apk
+/system/priv-app/TWCore/TWCore.apk
+/system/priv-app/com.tw.auxin_bf95/com.tw.auxin_bf95.apk
+/system/priv-app/com.tw.ba_aa8e/com.tw.ba_aa8e.apk
+/system/priv-app/com.tw.bt_305c/com.tw.bt_305c.apk
+/system/priv-app/com.tw.carchoose_3f18/com.tw.carchoose_3f18.apk
+/system/priv-app/com.tw.eq_936a/com.tw.eq_936a.apk
+/system/priv-app/com.tw.keypad_xt/com.tw.keypad_xt.apk
+/system/priv-app/com.tw.media_a49a/com.tw.media_a49a.apk
+/system/priv-app/com.tw.radio_78cc/com.tw.radio_78cc.apk
+/system/priv-app/com.tw.reverse_3f4d/com.tw.reverse_3f4d.apk
+/system/priv-app/com.tw.service_a5a4/com.tw.service_a5a4.apk
+/system/priv-app/com.tw.xtservice/com.tw.xtservice.apk

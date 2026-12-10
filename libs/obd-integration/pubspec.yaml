@@ -1,0 +1,4 @@
+name: obd_integration
+publish_to: none
+environment:
+  sdk: ^3.5.0

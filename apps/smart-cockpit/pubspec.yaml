@@ -1,0 +1,21 @@
+name: smart_cockpit
+description: Cross-platform JXL infotainment controller.
+publish_to: none
+version: 0.4.2+6
+environment:
+  sdk: ^3.5.0
+dependencies:
+  flutter:
+    sdk: flutter
+  crypto: ^3.0.6
+  material_ui: ^1.11.1
+
+  obd_integration:
+    path: ../../libs/obd-integration
+  mobile_scanner: ^7.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
