@@ -6,6 +6,37 @@
   var panes = ['media','navigation','clock','vehicle'];
   var editing = false;
 
+  // Preserve a direct user-tapped link so iOS can hand it to the associated app.
+  var packages = {youtube:'com.google.android.apps.youtube.music', spotify:'com.spotify.music',
+    saavn:'com.jio.media.jiobeats', maps:'com.google.android.apps.maps'};
+  var agent = window.navigator ? window.navigator.userAgent : '';
+  var chromeAndroid = /Android/.test(agent) && /Chrome\//.test(agent) && !/; wv\)/.test(agent);
+  function launchUrl(provider, httpsUrl) {
+    if (!chromeAndroid) return httpsUrl;
+    return 'intent://' + httpsUrl.slice(8) + '#Intent;scheme=https;package=' + packages[provider] +
+      ';S.browser_fallback_url=' + encodeURIComponent(httpsUrl) + ';end';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-launch]'), function (link) {
+    link.href = launchUrl(link.getAttribute('data-launch'), link.href);
+  });
+  var place = get('place'), directions = get('mapsDirections');
+  function updateDirections() {
+    var destination = place.value.trim();
+    directions.hidden = !destination;
+    get('mapsSubmit').hidden = !!destination;
+    if (!destination) { directions.removeAttribute('href'); return; }
+    directions.href = launchUrl('maps','https://www.google.com/maps/dir/?api=1&destination=' +
+      encodeURIComponent(destination));
+  }
+  place.oninput = place.onchange = updateDirections;
+  get('directions').onsubmit = function (event) {
+    event.preventDefault();
+    updateDirections();
+    if (directions.hidden) place.focus();
+    else directions.click();
+  };
+  updateDirections();
+
   function read(key, fallback) {
     try { return localStorage.getItem('cockpit.' + key) || fallback; } catch (e) { return fallback; }
   }

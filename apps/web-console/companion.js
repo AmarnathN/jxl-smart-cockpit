@@ -111,22 +111,26 @@
     busy = true;
     note.textContent = 'Reading QR photo…';
     var url = window.URL.createObjectURL(file), img = new Image();
-    function failed() {
+    function failed(message) {
       if (ticket !== epoch) return;
       busy = false;
-      note.textContent = 'Could not read a current Companion QR. Try a close-up or enter the code.';
+      note.textContent = message;
     }
-    img.onerror = function () { window.URL.revokeObjectURL(url); failed(); };
+    img.onerror = function () { window.URL.revokeObjectURL(url); failed('Safari could not open this image. Try a JPEG or PNG, or enter the code.'); };
     img.onload = function () {
-      window.URL.revokeObjectURL(url);
-      if (ticket !== epoch || !needsPair || document.hidden) return;
+      if (ticket !== epoch || !needsPair || document.hidden) { window.URL.revokeObjectURL(url); return; }
       try {
         var side = 384, canvas = document.createElement('canvas');
         canvas.width = canvas.height = side;
-        var ctx = canvas.getContext('2d'), scale = side / Math.max(img.width, img.height);
-        var w = img.width * scale, h = img.height * scale;
+        var ctx = canvas.getContext('2d'), crop = Math.min(img.width, img.height);
         ctx.fillStyle = '#fff'; ctx.fillRect(0,0,side,side);
-        ctx.drawImage(img,(side-w)/2,(side-h)/2,w,h);
+        if (el('fullQrPhoto').checked) {
+          var factor = side / Math.max(img.width, img.height);
+          var w = img.width * factor, h = img.height * factor;
+          ctx.drawImage(img,(side-w)/2,(side-h)/2,w,h);
+        } else {
+          ctx.drawImage(img,(img.width-crop)/2,(img.height-crop)/2,crop,crop,0,0,side,side);
+        }
         var rgba = ctx.getImageData(0,0,side,side).data, gray = new Uint8Array(side*side);
         for (var i=0; i<gray.length; i++) {
           var j=i*4; gray[i]=(rgba[j]+2*rgba[j+1]+rgba[j+2]) >>> 2;
@@ -136,16 +140,33 @@
           if (status === 200 && typeof data.token === 'string' && /^[A-Za-z0-9_-]{32}$/.test(data.token)) {
             el('webCode').value = data.token;
             note.textContent = 'QR verified. Select Pair while parked to continue.';
-          } else { failed(); }
+          } else if (data.error === 'already_paired') {
+            failed('Companion already has a trusted controller. Switching controllers requires revoking that pairing on JXL.');
+          } else if (data.error === 'enrollment_closed' || data.error === 'inactive_code') {
+            failed('This code is no longer active. Generate a new enrollment code on Companion.');
+          } else if (data.error === 'wrong_qr') {
+            failed('This QR does not match this Companion. Photograph the QR on its Pairing screen.');
+          } else if (status === 429) {
+            failed('Please wait a moment before selecting another photo.');
+          } else if (!status) {
+            failed('The scan did not reach completion. Check the hotspot connection and retry.');
+          } else if (status === 422 && data.error === 'invalid_qr') {
+            failed('Companion received the photo but could not decode it. If the QR is off-center, select Use whole photo and choose the same image again.');
+          } else {
+            failed('Companion returned HTTP ' + status + ' while processing the scan. You can enter the one-time code below.');
+          }
         }, gray.buffer);
-      } catch (error) { failed(); }
+      } catch (error) {
+        activeRequest = null;
+        failed('Safari could not prepare or send this photo. Choose a smaller JPEG or enter the one-time code.');
+      } finally { window.URL.revokeObjectURL(url); }
     };
     img.src = url;
   };
   el('webPair').onsubmit = function (event) {
     event.preventDefault();
     var code = el('webCode').value.trim();
-    if (busy || activeRequest || !needsPair || !/^[A-Za-z0-9_-]{32}$/.test(code)) return;
+    if (busy || activeRequest || !needsPair || !/^(?:[0-9]{6}|[A-Za-z0-9_-]{32})$/.test(code)) return;
     if (!window.confirm('Parked and ready to enroll this browser as the trusted controller?')) return;
     el('webCode').value = ''; busy = true;
     request('POST','/web/enroll',{'X-Enrollment-Code':code},function (http,data) {
@@ -153,7 +174,7 @@
       if (http === 200 && data.enrolled === true) {
         needsPair = false; el('webPair').hidden = true; poll();
       } else {
-        status('Enrollment unavailable. Check the code and existing controller.');
+        status(http === 429 ? 'Manual code locked. Generate a new code on Companion.' : 'Enrollment unavailable. Check the code and existing controller.');
         // An interrupted reply may still have installed the HttpOnly credential.
         if (!http) { needsPair = false; schedule(3000); }
       }

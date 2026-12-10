@@ -115,8 +115,11 @@ public final class SetupActivity extends Activity {
         copyPin=button(enrollment,"Copy SHA-256 fingerprint",()->copyIdentity(true));
         manual=text(enrollment,"",16);
         copyCode=button(enrollment,"Copy one-time code",()->{
-            if (codeAvailable()) copy("One-time code",displayedCode);
-            else closeCode("Enrollment code closed.");
+            String pin = codeAvailable() ? issuer.authority.manualCode(android.os.SystemClock.elapsedRealtime()) : null;
+            if (pin != null) copy("One-time code",pin);
+        });
+        button(enrollment,"Copy token for mobile manual setup",()-> {
+            if (codeAvailable()) copy("Mobile setup token",displayedCode);
         });
         copyIp.setEnabled(false);
         copyPin.setEnabled(false);
@@ -310,7 +313,7 @@ public final class SetupActivity extends Activity {
             issuer = listener;
             displayedCode = code;
             copyCode.setEnabled(codeAvailable());
-            manual.setText("Enrollment code: " + code + "\nExpires " + java.text.DateFormat.getTimeInstance().format(new java.util.Date(expires)));
+            manual.setText("Browser pairing code: " + listener.authority.manualCode(now) + "\nExpires " + java.text.DateFormat.getTimeInstance().format(new java.util.Date(expires)));
         } catch (Exception failure) {
             closeCode("Could not generate code. Generate another code.");
         }
@@ -343,6 +346,10 @@ public final class SetupActivity extends Activity {
             }
             if (page==2) update(report,diagnosticReport());
             if (issuer!=null && !codeAvailable()) closeCode("Enrollment code closed.");
+            if (issuer!=null && issuer.authority.manualCode(android.os.SystemClock.elapsedRealtime())==null) {
+                copyCode.setEnabled(false);
+                update(manual,"Manual code locked. Generate a new code or scan the QR.");
+            }
             main.postDelayed(this, 1000);
         }
     };

@@ -52,14 +52,14 @@ public final class BrowserDashboardChecks {
         long future = System.currentTimeMillis()+300000;
         String origin = "https://"+HOST;
         assert scan(endpoint,code,future,"https://other.invalid").contains("scan_denied");
-        assert scan(endpoint,code,System.currentTimeMillis()-1,origin).contains("invalid_qr");
-        assert scan("https://192.168.1.11:8443/v2/enroll",code,future,origin).contains("invalid_qr");
+        assert scan(endpoint,code,System.currentTimeMillis()-1,origin).contains("inactive_code");
+        assert scan("https://192.168.1.11:8443/v2/enroll",code,future,origin).contains("wrong_qr");
         assert scan(endpoint,code,future,origin).endsWith("{\"token\":\""+code+"\"}");
         assert auth.canEnroll();
-        String enroll=header+"X-Enrollment-Code: "+code+"\r\n";
+        String enroll=header+"X-Enrollment-Code: "+auth.manualCode(now)+"\r\n";
         assert call("POST /web/enroll",HOST,header).startsWith("HTTP/1.1 403");
         String res=call("POST /web/enroll",HOST,enroll);
-        assert scan(endpoint,code,future,origin).contains("scan_denied");
+        assert scan(endpoint,code,future,origin).contains("already_paired");
         assert res.startsWith("HTTP/1.1 200") && res.contains("jxl_web_device="+saved+";");
         assert res.contains("Secure; HttpOnly; SameSite=Strict") && !res.split("\r\n\r\n")[1].contains(saved);
         assert call("POST /web/enroll",HOST,enroll).contains("enrollment_denied");

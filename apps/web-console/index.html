@@ -18,11 +18,11 @@
 <article class="page" id="media" hidden><section class="player"><div><h2>Listen on this device</h2><p id="track" aria-live="polite">Choose a track to hear your adjustments.</p></div>
 <label class="file">Choose audio<input type="file" id="file" accept="audio/*"></label>
 <button id="play" disabled>Play</button><audio id="audio" preload="metadata"></audio></section>
-<section><h2>Music apps</h2><div class="buttons"><a class="action" href="https://music.youtube.com/">YouTube Music ↗</a><a class="action" href="https://open.spotify.com/">Spotify ↗</a><a class="action" href="https://www.jiosaavn.com/">JioSaavn ↗</a></div></section><a class="action" href="#radio">FM radio</a></article>
+<section><h2>Music apps</h2><div class="buttons"><a class="action" data-launch="youtube" href="https://music.youtube.com/">YouTube Music ↗</a><a class="action" data-launch="spotify" href="https://open.spotify.com/home">Spotify ↗</a><a class="action" data-launch="saavn" href="https://www.jiosaavn.com/">JioSaavn ↗</a></div></section><a class="action" href="#radio">FM radio</a></article>
 <article class="page" id="navigation" hidden><section class="atlas"><h2>Destination</h2>  <form class="directions" id="directions" action="https://www.google.com/maps/dir/" method="get">
     <label for="place">Directions</label><input type="hidden" name="api" value="1">
     <input id="place" name="destination" type="text" required maxlength="200" placeholder="Enter a destination">
-    <button type="submit">Open Maps ↗</button>
+    <button id="mapsSubmit" type="submit">Open Maps ↗</button><a id="mapsDirections" class="action" hidden>Open Maps ↗</a>
   </form></section></article>
 <article class="page" id="sound" hidden><section id="jxlSound" hidden><h2 id="soundMode">JXL hardware</h2>
 <p id="observedVolume"></p><div id="reads"></div><div id="trials"></div><div id="simulationFields"></div>
@@ -32,7 +32,7 @@
 <section class="eq"><div class="heading"><h2>Equalizer</h2><output id="presetName"></output></div>
 <div class="buttons" id="presets"></div><div class="bands" id="bands"></div></section></div></article>
 <article class="page" id="vehicle" hidden><section><h2>Vehicle telemetry</h2><p>No OBD adapter connected to this dashboard.</p></section></article>
-<article class="page" id="apps" hidden><section><h2>Application shortcuts</h2><div class="buttons"><a class="action" href="https://music.youtube.com/">YouTube Music ↗</a><a class="action" href="https://open.spotify.com/">Spotify ↗</a><a class="action" href="https://www.jiosaavn.com/">JioSaavn ↗</a></div><a class="action" href="https://www.google.com/maps">Google Maps ↗</a></section></article>
+<article class="page" id="apps" hidden><section><h2>Application shortcuts</h2><div class="buttons"><a class="action" data-launch="youtube" href="https://music.youtube.com/">YouTube Music ↗</a><a class="action" data-launch="spotify" href="https://open.spotify.com/home">Spotify ↗</a><a class="action" data-launch="saavn" href="https://www.jiosaavn.com/">JioSaavn ↗</a></div><a class="action" data-launch="maps" href="https://www.google.com/maps/@?api=1&amp;map_action=map">Google Maps ↗</a></section></article>
 <article class="page" id="settings" hidden>
   <div class="preferences">
     <section aria-labelledby="appearanceTitle">
@@ -62,9 +62,10 @@
 <a id="openLocal" class="action" target="_self" hidden>Open local dashboard</a>
 <p>Dashboard address: <strong id="localAddress">https://&lt;Companion IP&gt;:8444/</strong></p></div>
 <div id="localSetup" hidden><p id="pairStatus" role="status"></p><form id="webPair" hidden>
+<label><input type="checkbox" id="fullQrPhoto"> Use whole photo (off-center QR)</label>
 <label>Scan Companion QR photo <input id="webQr" type="file" accept="image/*"></label>
-<p id="scanNote" role="status">Take a close-up photo or choose an image. The QR is read by your JXL over the hotspot.</p>
-<label>Or enter the one-time enrollment code <input type="password" id="webCode" maxlength="32" autocomplete="off" required></label>
+<p id="scanNote" role="status">Center the entire QR and its white border in a close-up photo. The QR is read by your JXL over the hotspot.</p>
+<label>Or enter the 6-digit pairing code <input inputmode="numeric" type="password" id="webCode" maxlength="32" autocomplete="off" required></label>
 <button>Pair while parked</button></form><button id="retryLink">Reconnect</button></div>
 <p id="setupMessage" role="status"></p></section></article>
 <article class="page" id="radio" hidden><section><h2>FM radio</h2><p>The JXL tuner is unavailable in this browser.</p></section></article>

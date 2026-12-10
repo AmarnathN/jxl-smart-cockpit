@@ -23,12 +23,21 @@ final class TrustProtocol {
     }
 
     static final long ENROLLMENT_MS = 300000;
+    private static final java.security.SecureRandom RANDOM = new java.security.SecureRandom();
+    private String manualCode;
+    private int manualFailures;
     private long expires;
+
+    synchronized String manualCode(long now) {
+        return scanWindowOpen(now) && manualFailures < 5 ? manualCode : null;
+    }
 
     synchronized String regenerate(long now) {
         if (enrolled) return null;
         byte[] random = new byte[24];
-        new java.security.SecureRandom().nextBytes(random);
+        RANDOM.nextBytes(random);
+        manualCode = String.format(java.util.Locale.ROOT, "%06d", RANDOM.nextInt(1000000));
+        manualFailures = 0;
         String code = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(random);
         token = ("Bearer " + code).getBytes(StandardCharsets.US_ASCII);
         expires = now + ENROLLMENT_MS;
@@ -48,7 +57,15 @@ final class TrustProtocol {
 
     synchronized Reply authorize(LocalHttp request, long now) {
         if ("POST".equals(request.method) && "/v2/enroll".equals(request.target)) {
-            if (enrolled || now >= expires || !request.authorized(token)) {
+            if (enrolled || now >= expires) return reply("401 Unauthorized", "{\"error\":\"enrollment_denied\"}");
+            String bearer = request.header("authorization");
+            if (bearer != null && bearer.matches("Bearer [0-9]{6}")) {
+                if (manualCode(now) == null) return limited();
+                if (!request.authorized(("Bearer " + manualCode).getBytes(StandardCharsets.US_ASCII))) {
+                    manualFailures++;
+                    return manualFailures >= 5 ? limited() : reply("401 Unauthorized", "{\"error\":\"enrollment_denied\"}");
+                }
+            } else if (!request.authorized(token)) {
                 return reply("401 Unauthorized", "{\"error\":\"enrollment_denied\"}");
             }
             String key = request.enrollmentKey();
@@ -58,6 +75,7 @@ final class TrustProtocol {
                 return reply("503 Service Unavailable", "{\"error\":\"credential_storage\"}");
             }
             token = ("Bearer " + key).getBytes(StandardCharsets.US_ASCII);
+            manualCode = null;
             enrolled = true;
             return reply("200 OK", "{\"enrolled\":true}");
         }

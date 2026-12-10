@@ -123,3 +123,5 @@ footer #down, footer #up { font-size: 23px; padding: 9px; }
 }
 
 @media (max-width:620px) and (orientation:portrait) { .preferences section { padding: 0; } }
+
+#connection input[type=checkbox] { display:inline-block; width:20px; min-height:0; height:20px; margin:0 6px 0 0; vertical-align:middle; }

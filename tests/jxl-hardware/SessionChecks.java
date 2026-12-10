@@ -32,6 +32,21 @@ public class SessionChecks {
         String code = "bootstrap", device = "0123456789abcdef0123456789abcdef";
         String[] stored = {null};
         TrustProtocol gate = new TrustProtocol(code, false, candidate -> { stored[0] = candidate; return true; });
+        TrustProtocol pins = new TrustProtocol("", false, candidate -> true);
+        String qr = pins.regenerate(100);
+        String pin = pins.manualCode(100);
+        assert pin.matches("[0-9]{6}");
+        String wrong = pin.equals("000000") ? "999999" : "000000";
+        for (int attempt=1; attempt<=5; attempt++)
+            assert pins.authorize(post("/v2/enroll", wrong, device), 101).status.startsWith(attempt==5?"429":"401");
+        assert pins.authorize(post("/v2/enroll", pin, device), 102).status.startsWith("429");
+        assert pins.isActiveCode(qr,102);
+        pins.regenerate(103);
+        pin = pins.manualCode(104);
+        assert pins.authorize(post("/v2/session",pin,device),104).status.startsWith("401");
+        assert pins.authorize(post("/v2/enroll",pin,device),104).status.startsWith("200");
+        assert pins.authorize(post("/v2/enroll",pin,device),105).status.startsWith("401");
+        assert pins.manualCode(105)==null;
         String expired = gate.regenerate(0);
         assert gate.authorize(post("/v2/enroll", expired, device), TrustProtocol.ENROLLMENT_MS).status.startsWith("401");
         assert !gate.isActiveCode(expired, TrustProtocol.ENROLLMENT_MS);

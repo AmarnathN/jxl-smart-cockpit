@@ -33,8 +33,16 @@ final class BrowserDashboard {
         if (host.equals(req.header("host")) && (req.header("origin") == null || ("https://" + host).equals(req.header("origin")))
                 && "1".equals(req.header("x-cockpit-web")) && "POST".equals(req.method)
                 && "/web/scan".equals(req.target) && "application/octet-stream".equals(req.header("content-type"))
-                && Integer.toString(LocalHttp.QR_BYTES).equals(req.header("content-length"))
-                && authority.scanWindowOpen(elapsed.getAsLong()) && admitScan(elapsed.getAsLong())) {
+                && Integer.toString(LocalHttp.QR_BYTES).equals(req.header("content-length"))) {
+            if (!authority.scanWindowOpen(elapsed.getAsLong())) {
+                String reason = authority.canEnroll() ? "enrollment_closed" : "already_paired";
+                respond(out, status, "application/json", "", bytes("{\"error\":\"" + reason + "\"}"));
+                return;
+            }
+            if (!admitScan(elapsed.getAsLong())) {
+                respond(out, "429 Too Many Requests", "application/json", "", bytes("{\"error\":\"retry_later\"}"));
+                return;
+            }
             byte[] pixels = new byte[LocalHttp.QR_BYTES];
             long deadline = elapsed.getAsLong() + 4000;
             for (int pos = 0; pos < pixels.length;) {
@@ -50,9 +58,11 @@ final class BrowserDashboard {
                 String qr = new com.google.zxing.qrcode.QRCodeReader().decode(new com.google.zxing.BinaryBitmap(
                         new com.google.zxing.common.HybridBinarizer(image))).getText();
                 // Accept only the exact enrollment format emitted by this Companion identity.
+                json = "{\"error\":\"wrong_qr\"}";
                 String prefix = EnrollmentQr.prefix(endpoint, fingerprint);
                 if (qr.startsWith(prefix) && qr.substring(prefix.length()).matches("[A-Za-z0-9_-]{32}\",\"expiresAt\":[0-9]{13}\\}")) {
                     String code = qr.substring(prefix.length(), prefix.length() + 32);
+                    json = "{\"error\":\"inactive_code\"}";
                     long expires = Long.parseLong(qr.substring(qr.length() - 14, qr.length() - 1));
                     if (expires > System.currentTimeMillis() && authority.isActiveCode(code, elapsed.getAsLong())) {
                         status = "200 OK"; json = "{\"token\":\"" + code + "\"}";
@@ -87,7 +97,7 @@ final class BrowserDashboard {
                 String key = credential(req.header("cookie"));
                 if (post && path.equals("/web/enroll") && key == null) {
                     String code = req.header("x-enrollment-code");
-                    if (code != null && code.matches("[A-Za-z0-9_-]{32}")) {
+                    if (code != null && code.matches("(?:[0-9]{6}|[A-Za-z0-9_-]{32})")) {
                         byte[] random = new byte[24]; RNG.nextBytes(random);
                         String candidate = Base64.getUrlEncoder().withoutPadding().encodeToString(random);
                         result = router.route(req.withBrowserCredential("/v2/enroll", code, candidate));
