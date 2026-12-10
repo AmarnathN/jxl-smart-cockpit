@@ -31,6 +31,16 @@ public final class LocalHttp {
         return Long.parseLong(sequence);
     }
 
+    public String header(String name) { return headers.get(name); }
+
+    public LocalHttp withBrowserCredential(String target, String bearer, String candidate) {
+        Map<String,String> copy = new HashMap<>(headers);
+        copy.put("authorization", "Bearer " + bearer);
+        copy.remove("x-cockpit-device-key");
+        if (candidate != null) copy.put("x-cockpit-device-key", candidate);
+        return new LocalHttp(method, target, copy);
+    }
+
     public String enrollmentKey() { return headers.get("x-cockpit-device-key"); }
 
     public boolean authorized(byte[] expected) {

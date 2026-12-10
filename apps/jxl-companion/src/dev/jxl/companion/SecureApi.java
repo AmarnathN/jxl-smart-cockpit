@@ -22,10 +22,16 @@ final class SecureApi implements AutoCloseable {
 
     static final int PORT = 8443;
     private final SSLServerSocket server;
+    static final int WEB_PORT = 8444;
+    private SSLServerSocket webServer;
+    private final BrowserDashboard dashboard;
+    final String webStatus;
     final TrustProtocol authority;
     final String endpoint, fingerprint, privateIp;
     private final BiFunction<LocalHttp, String, Result> handler;
     private final ExecutorService clients = Executors.newFixedThreadPool(2);
+    private final ExecutorService browserClients = Executors.newFixedThreadPool(2);
+    private final Set<Socket> browserConnections = ConcurrentHashMap.newKeySet();
     private final Set<Socket> connections = ConcurrentHashMap.newKeySet();
 
     SecureApi(android.content.Context context, TlsIdentity identity, InetAddress address,
@@ -42,38 +48,65 @@ final class SecureApi implements AutoCloseable {
         fingerprint = identity.fingerprint;
         server = (SSLServerSocket) identity.context.getServerSocketFactory().createServerSocket(PORT, 4, address);
         server.setEnabledProtocols(new String[]{"TLSv1.2"});
+        dashboard = new BrowserDashboard(privateIp + ":" + WEB_PORT,
+                file -> context.getAssets().open("web/" + file));
+        String saved = context.getSharedPreferences("browser_tls", 0).getString("leaf", "");
+        String message = "Browser certificate has not been provisioned";
+        if (!saved.isEmpty()) {
+            try {
+                java.security.cert.X509Certificate leaf = BrowserProvisioning.parse(
+                        android.util.Base64.decode(saved, android.util.Base64.DEFAULT));
+                webServer = (SSLServerSocket) identity.browserContext(leaf, privateIp).getServerSocketFactory()
+                        .createServerSocket(WEB_PORT, 4, address);
+                webServer.setEnabledProtocols(new String[]{"TLSv1.2"});
+                message = "https://" + privateIp + ":" + WEB_PORT + "/";
+            } catch (Exception unavailable) { message = "Browser listener unavailable. Check certificate, expiry, IP and port."; }
+        }
+        webStatus = message;
     }
 
     void run() {
+        if (webServer != null) new Thread(() -> accept(webServer, true), "cockpit-browser").start();
+        accept(server, false);
+    }
+
+    private void accept(SSLServerSocket listener, boolean browser) {
+        Set<Socket> active = browser ? browserConnections : connections;
+        ExecutorService pool = browser ? browserClients : clients;
         try {
-            while (!server.isClosed()) {
-                Socket socket = server.accept();
-                if (!LocalHttp.privateAddress(socket.getInetAddress()) || connections.size() >= 2) {
+            while (!listener.isClosed()) {
+                Socket socket = listener.accept();
+                if (!LocalHttp.privateAddress(socket.getInetAddress()) || active.size() >= (browser ? 12 : 2)) {
                     socket.close();
                     continue;
                 }
-                connections.add(socket);
+                active.add(socket);
                 if (server.isClosed()) {
-                    connections.remove(socket);
+                    active.remove(socket);
                     socket.close();
                     return;
                 }
-                clients.execute(() -> respond((SSLSocket) socket));
+                pool.execute(() -> respond((SSLSocket) socket, browser));
             }
         } catch (IOException | java.util.concurrent.RejectedExecutionException stopped) {
-            close();
+            if (!browser) close();
         }
     }
 
-    private void respond(SSLSocket socket) {
+    private void respond(SSLSocket socket, boolean browser) {
         try (SSLSocket client = socket) {
             client.setSoTimeout(2500);
             client.startHandshake();
             LocalHttp request = LocalHttp.read(client.getInputStream(), System.nanoTime() + 2500000000L);
-            long now = android.os.SystemClock.elapsedRealtime();
-            TrustProtocol.Reply gate = authority.authorize(request, now);
-            Result result = gate == null ? handler.apply(request, client.getInetAddress().getHostAddress())
-                    : reply(gate.status, gate.json);
+            String peer = client.getInetAddress().getHostAddress();
+            if (browser) {
+                dashboard.serve(request, client.getOutputStream(), r -> {
+                    Result result = route(r, peer);
+                    return new TrustProtocol.Reply(result.status(), result.json());
+                });
+                return;
+            }
+            Result result = route(request, peer);
             byte[] data = result.json().getBytes(StandardCharsets.UTF_8);
             OutputStream out = client.getOutputStream();
             out.write(("HTTP/1.1 " + result.status() + "\r\nContent-Type: application/json\r\n"
@@ -84,8 +117,13 @@ final class SecureApi implements AutoCloseable {
         } catch (IOException | RuntimeException ignored) {
             // A client can disconnect at any time. Hardware commands are never retried here.
         } finally {
-            connections.remove(socket);
+            (browser ? browserConnections : connections).remove(socket);
         }
+    }
+
+    private Result route(LocalHttp request, String peer) {
+        TrustProtocol.Reply gate = authority.authorize(request, android.os.SystemClock.elapsedRealtime());
+        return gate == null ? handler.apply(request, peer) : reply(gate.status, gate.json);
     }
 
     boolean current(LocalHttp request, long now) {
@@ -100,10 +138,15 @@ final class SecureApi implements AutoCloseable {
     }
 
     @Override public synchronized void close() {
+        if (webServer != null) try { webServer.close(); } catch (IOException ignored) {}
         try { server.close(); } catch (IOException ignored) {}
         for (Socket socket : connections) {
             try { socket.close(); } catch (IOException ignored) {}
         }
+        for (Socket socket : browserConnections) {
+            try { socket.close(); } catch (IOException ignored) {}
+        }
         clients.shutdownNow();
+        browserClients.shutdownNow();
     }
 }

@@ -32,6 +32,7 @@ public final class SetupActivity extends Activity {
     private static final int BACK = 0xff151b1d, SURFACE = 0xff242d30, ACCENT = 0xff96d9c9;
     private android.widget.ImageView qr;
     private SecureApi issuer;
+    private TextView browserStatus;
     private String displayedCode;
     private Button copyIp, copyPin, copyCode;
 
@@ -120,6 +121,16 @@ public final class SetupActivity extends Activity {
         copyIp.setEnabled(false);
         copyPin.setEnabled(false);
         copyCode.setEnabled(false);
+        browserStatus=text(enrollment,"Browser access",16);
+        button(enrollment,"Export public JXL certificate",()-> new AlertDialog.Builder(this)
+            .setTitle("Parked browser setup").setMessage("Save the public certificate for offline browser provisioning?")
+            .setNegativeButton("Cancel",null).setPositiveButton("Export",(d,w)->startActivityForResult(
+                new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/octet-stream").addCategory(Intent.CATEGORY_OPENABLE)
+                .putExtra(Intent.EXTRA_TITLE,"jxl-identity.cer"),731)).show());
+        button(enrollment,"Import browser server certificate",()-> new AlertDialog.Builder(this)
+            .setTitle("Parked browser setup").setMessage("Choose the signed server certificate for this JXL and the selected private IP. Restart Companion to apply.")
+            .setNegativeButton("Cancel",null).setPositiveButton("Choose",(d,w)->startActivityForResult(
+                new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),732)).show());
         LinearLayout diagnostics=card(pages[2]);
         text(diagnostics,"Connection diagnostics",22);
         report=text(diagnostics,"",16);
@@ -230,6 +241,27 @@ public final class SetupActivity extends Activity {
         super.onSaveInstanceState(state); state.putInt("page",page);
     }
 
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request,result,data);
+        if ((request!=731 && request!=732) || result!=RESULT_OK || data==null || data.getData()==null) return;
+        try {
+            TlsIdentity identity=TlsIdentity.load(this);
+            if (request==731) {
+                try (java.io.OutputStream out=getContentResolver().openOutputStream(data.getData(),"wt")) {
+                    out.write(identity.certificate.getEncoded());
+                }
+                notice("Public certificate exported");
+            } else {
+                String ip=(String)interfaces.getSelectedItem();
+                if (ip==null) { notice("Select the private network interface first"); return; }
+                try (java.io.InputStream input=getContentResolver().openInputStream(data.getData())) {
+                    BrowserProvisioning.install(this,identity,ip,input);
+                }
+                notice("Browser certificate saved. Stop and start Companion to apply.");
+            }
+        } catch (Exception unavailable) { notice("Certificate operation failed. Check certificate, selected IP and file access."); }
+    }
+
     private void copyIdentity(boolean fingerprint) {
         SecureApi live=CompanionService.enrollmentListener;
         if (live==null || !live.authority.canEnroll()) {
@@ -287,6 +319,8 @@ public final class SetupActivity extends Activity {
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             boolean running=CompanionService.running;
+            SecureApi webListener=CompanionService.enrollmentListener;
+            update(browserStatus,webListener==null ? "Start Companion to check browser access" : webListener.webStatus);
             boolean paired=PairingStore.enrolled(SetupActivity.this);
             ServiceHealth health=CompanionService.health;
             update(status,health.headline());

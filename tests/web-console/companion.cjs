@@ -1,0 +1,70 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const src = fs.readFileSync(__dirname+'/../../apps/web-console/companion.js','utf8');
+function start(local) {
+  const nodes = {}, requests = [], timers = new Map();
+  let index = 0;
+  function node() {
+    return {hidden:false, children:[], appendChild(v){this.children.push(v);},
+      set textContent(v){this.text=v;this.children=[];},get textContent(){return this.text;}};
+  }
+  const document = {hidden:false,getElementById(id){return nodes[id] || (nodes[id]=node());},
+    createElement:node,addEventListener(_,fn){this.visibility=fn;}};
+  class Request {
+    constructor(){this.headers={};}
+    open(method,path){this.method=method;this.path=path;}
+    setRequestHeader(k,v){this.headers[k]=v;}
+    send(){requests.push(this);}
+    abort(){}
+    reply(code,data){this.status=code;this.responseText=JSON.stringify(data);this.onload();}
+  }
+  const location = {protocol:'https:', hostname:local?'10.0.0.5':'dashboard.example',port:local?'8444':'',assign(url){this.next=url;}};
+  vm.runInNewContext(src,{document,location,XMLHttpRequest:Request,window:{confirm:()=>true},
+    setTimeout(fn,ms){timers.set(++index,{fn,ms});return index;},clearTimeout(i){timers.delete(i);}});
+  return {nodes, requests, document,location, run(ms){const pair=[...timers].find(([,v])=>v.ms===ms);assert(pair);timers.delete(pair[0]);pair[1].fn();}};
+}
+const hosted=start(false);
+assert.equal(hosted.requests.length,0);
+hosted.nodes.webIp={value:'https://elsewhere'};
+hosted.nodes.openLocal.onclick();
+assert.equal(hosted.location.next,undefined);
+hosted.nodes.webIp.value='192.168.1.20';
+hosted.nodes.openLocal.onclick();
+assert.equal(hosted.location.next,'https://192.168.1.20:8444/#connection');
+const s=start(true), n=s.nodes, last=()=>s.requests.at(-1);
+assert.equal(last().path,'/web/session');
+last().reply(401,{error:'no_pairing'});
+assert.equal(n.webPair.hidden,false);
+n.webCode={value:'a'.repeat(32)};
+n.webPair.onsubmit({preventDefault(){}});
+assert.equal(last().path,'/web/enroll');
+assert.equal(n.webCode.value,'');
+last().reply(200,{enrolled:true});
+last().reply(200,{session:'b'.repeat(43)});
+assert.equal(last().path,'/v2/state');
+const state={protocol:2,connected:true,authorization:'trusted_session',level:7,fresh:true,volumeAgeMs:50,busy:false,muted:false,
+ trialBaseline:6,trialCanRestore:true,capabilities:[{id:'VOLUME',write:false,available:true}]};
+last().reply(200,state);
+assert.equal(n.linkStatus.textContent,'JXL connected');
+assert.equal(n.liveLevel.textContent,'JXL volume 7');
+assert.equal(n.trials.children[0].textContent,'Restore baseline 6');
+n.trials.children[0].onclick();
+assert.equal(last().path,'/v2/parked/RESTORE/7');
+assert.equal(last().headers['X-Cockpit-Sequence'],'1');
+last().reply(202,{id:'sample-id'});
+s.run(250);
+last().reply(200,{...state,trialBaseline:-1,level:6,lastCommand:{id:'sample-id',phase:'observed'}});
+assert.match(n.commandReceipt.textContent,/observed/);
+s.run(6000);
+assert.equal(n.liveLevel.hidden,true);
+assert.equal(n.trials.children.length,0);
+s.run(3000);
+last().reply(401,{error:'session_required'});
+s.run(3000);
+assert.equal(last().path,'/web/session');
+s.document.hidden=true;s.document.visibility();
+assert.equal(n.linkStatus.textContent,'Suspended');
+last().reply(200,{session:'c'.repeat(43)});
+assert.equal(n.linkStatus.textContent,'Suspended');
+console.log('Passed hosted handoff, pairing, session renewal, state expiry, guarded restore and suspend.');

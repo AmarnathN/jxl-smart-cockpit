@@ -69,7 +69,9 @@ for component in app:
 tree.write(sys.argv[1], encoding='utf-8', xml_declaration=True)
 PYMANIFEST
 fi
-"$tools/aapt2" link -I "$platform" --manifest "$manifest" -o "$stage/unsigned.apk"
+mkdir -p "$stage/assets/web"
+cp ../web-console/*.html ../web-console/*.js ../web-console/*.css ../web-console/*.svg "$stage/assets/web/"
+"$tools/aapt2" link -A "$stage/assets" -I "$platform" --manifest "$manifest" -o "$stage/unsigned.apk"
 "$jdk/bin/javac" ${javac_flags[@]+"${javac_flags[@]}"} --release 8 -classpath "$platform:$qrjar" -d "$stage/classes" src/dev/jxl/companion/*.java ../../libs/jxl-hardware/src/dev/jxl/hardware/*.java ../../libs/cockpit-protocol/java/dev/jxl/protocol/*.java
 "$jdk/bin/jar" cf "$stage/classes.jar" -C "$stage/classes" .
 "$tools/d8" --min-api 27 --lib "$platform" --output "$stage/dex" "$stage/classes.jar" "$qrjar"

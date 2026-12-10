@@ -5,7 +5,7 @@
 <title>Smart Cockpit</title><link rel="stylesheet" href="sound.css">
 <link rel="stylesheet" href="cockpit.css"></head><body>
 <nav aria-label="Primary"><a href="#home" data-nav="home"><b aria-hidden="true">▦</b>Home</a><a href="#media" data-nav="media"><b aria-hidden="true">♫</b>Media</a><a href="#navigation" data-nav="navigation"><b aria-hidden="true">➤</b>Navigation</a><a href="#vehicle" data-nav="vehicle"><b aria-hidden="true">◉</b>Vehicle</a><a href="#apps" data-nav="apps"><b aria-hidden="true">▤</b>Apps</a><a href="#settings" data-nav="settings"><b aria-hidden="true">⚙</b>Settings</a></nav>
-<main><header><h1 id="pageTitle">Smart Cockpit</h1><button id="edit">Edit layout</button><span>Standalone</span><span id="date"></span><strong id="clock"></strong></header>
+<main><header><h1 id="pageTitle">Smart Cockpit</h1><button id="edit">Edit layout</button><a id="linkStatus" href="#connection">Standalone</a><span id="date"></span><strong id="clock"></strong></header>
 <div id="content">
 <article id="home" class="page">
 <div id="editor" hidden><label>First pane <select id="first"></select></label><label>Second pane <select id="second"></select></label><label>Split <input id="share" aria-label="Split size" type="range" min="30" max="70" value="55"></label><button id="done">Done</button></div>
@@ -24,7 +24,9 @@
     <input id="place" name="destination" type="text" required maxlength="200" placeholder="Enter a destination">
     <button type="submit">Open Maps ↗</button>
   </form></section></article>
-<article class="page" id="sound" hidden><div class="grid"><section><h2>Speaker position</h2><p>Hear left/right balance. Front/rear is a visual preview.</p>
+<article class="page" id="sound" hidden><section id="jxlSound" hidden><h2 id="soundMode">JXL hardware</h2>
+<p id="observedVolume"></p><div id="reads"></div><div id="trials"></div><div id="simulationFields"></div>
+<p id="commandReceipt" role="status"></p><p id="hardwareNote"></p></section><div class="grid"><section><h2>Speaker position</h2><p>Hear left/right balance. Front/rear is a visual preview.</p>
 <div class="zone"><span id="marker" aria-hidden="true"></span></div>
 <div id="axes"></div><button id="center">Center position</button></section>
 <section class="eq"><div class="heading"><h2>Equalizer</h2><output id="presetName"></output></div>
@@ -32,8 +34,13 @@
 <article class="page" id="vehicle" hidden><section><h2>Vehicle telemetry</h2><p>No OBD adapter connected to this dashboard.</p></section></article>
 <article class="page" id="apps" hidden><section><h2>Application shortcuts</h2><div class="buttons"><a class="action" href="https://music.youtube.com/">YouTube Music ↗</a><a class="action" href="https://open.spotify.com/">Spotify ↗</a><a class="action" href="https://www.jiosaavn.com/">JioSaavn ↗</a></div><a class="action" href="https://www.google.com/maps">Google Maps ↗</a></section></article>
 <article class="page" id="settings" hidden><section><h2>Appearance</h2><button id="night">Night</button><button id="day">Day</button></section><section><h2>Dashboard</h2><a href="#home" class="action">Home layout</a><a href="#connection" class="action">Connection</a></section></article>
-<article class="page" id="connection" hidden><section><h2>JXL connection</h2><p>Live Companion pairing is available in the Android app. This browser dashboard runs standalone.</p></section></article>
+<article class="page" id="connection" hidden><section><h2>JXL connection</h2><div id="launchLocal"><label>Companion private IPv4 <input id="webIp" inputmode="decimal" maxlength="15" autocomplete="off"></label>
+<button id="openLocal">Open local dashboard</button></div>
+<div id="localSetup" hidden><p id="pairStatus" role="status"></p><form id="webPair" hidden>
+<label>One-time enrollment code <input type="password" id="webCode" maxlength="32" autocomplete="off" required></label>
+<button>Pair while parked</button></form><button id="retryLink">Reconnect</button></div>
+<p id="setupMessage" role="status"></p></section></article>
 <article class="page" id="radio" hidden><section><h2>FM radio</h2><p>The JXL tuner is unavailable in this browser.</p></section></article>
 </div>
-<footer><strong>Player volume <output id="level"></output><small> / 30</small></strong><button id="down" aria-label="Decrease player volume">−</button><button id="up" aria-label="Increase player volume">+</button><button id="mute" aria-pressed="false">Mute</button><a href="#sound" class="action">Sound</a></footer>
-</main><script src="sound.js" defer></script><script src="dashboard.js" defer></script></body></html>
+<footer><a id="liveLevel" hidden href="#sound" class="action"></a><strong>Player volume <output id="level"></output><small> / 30</small></strong><button id="down" aria-label="Decrease player volume">−</button><button id="up" aria-label="Increase player volume">+</button><button id="mute" aria-pressed="false">Mute</button><a href="#sound" class="action">Sound</a></footer>
+</main><script src="sound.js" defer></script><script src="dashboard.js" defer></script><script src="companion.js" defer></script></body></html>

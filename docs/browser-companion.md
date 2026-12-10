@@ -1,0 +1,27 @@
+# Using the iPad web dashboard with Companion 0.10.0
+
+The Vercel site offers a launcher in Settings → Connection. Enter the private IPv4 address displayed by Companion. Safari opens the dashboard served by JXL on port 8444. Bookmark that local address for everyday use. The hotspot must allow traffic between its clients. Media audio continues over the selected audio route independently of the Wi-Fi connection.
+
+## Initial provisioning while parked
+
+1. Update the existing Companion with the signed APK for its installed package and signing identity. Update the static site from apps/web-console to make the launcher available. Direct access to the local dashboard works independently of the public site.
+2. In Companion's Pairing screen, export the public JXL certificate and transfer it to your Mac through a trusted channel. Compare its SHA-256 with the identity previously verified on the JXL.
+3. From the repository root, run the following in zsh. Use a new output directory and the current private IPv4 address.
+
+   ```sh
+   read -r 'jxl_ip?Current JXL hotspot IPv4 address: '
+   python3 tools/issue-browser-cert.py "$HOME/Downloads/jxl-identity.cer" "$jxl_ip" "$HOME/Downloads/jxl-browser-trust" --openssl /opt/homebrew/opt/openssl@3/bin/openssl
+   ```
+
+4. Transfer **jxl-web.cer** back to JXL. Select **Import browser server certificate** in Pairing, with the same private interface selected. Stop and start Companion once to apply it. Check browser listener status. The separate native listener retains its existing certificate.
+5. Transfer **ipad-trust.cer** directly to the iPad through a trusted channel. Verify the certificate against the Mac's printed SHA-256 before trusting it. Install the certificate profile. On iOS 10.3, enable full trust for that root under Settings → General → About → Certificate Trust Settings. A certificate warning when opening the dashboard means setup is incomplete.
+6. Open the local HTTPS URL printed by the tool in regular Safari. Generate an enrollment code on Companion, enter it in the local dashboard and confirm while parked. Companion supports one trusted controller. Switching from an enrolled Android controller requires deliberately stopping the service and revoking the old pairing before enrolling Safari. Decide whether to switch before revoking. Bluetooth audio pairing is separate.
+7. Reopen the bookmarked local page on the same hotspot. Safari uses its secure persistent cookie to obtain a new session. Clearing website data or switching browser storage contexts can require enrollment again.
+
+## Operation and qualification
+
+The local dashboard polls authenticated state every three seconds while visible. Check the JXL reading against the stock display while parked. Disconnect Wi-Fi and verify that the reading disappears, then reconnect and verify fresh state returns. Repeat after Safari and Companion restart. Check that the exported certificate selector, TLS handshake, cookie persistence and hotspot peer connectivity work on the actual head unit and iPad 4.
+
+The footer distinguishes browser playback volume from reported JXL volume. Hardware commands depend on the capabilities and permissions returned by Companion. Qualified parked trials require operator confirmation, current state and the existing server-side restrictions. Restore the baseline after an approved trial. Physical JXL EQ and speaker-zone writes remain unavailable. Browser audio processing applies to the local player, and Companion simulator controls affect simulated settings only.
+
+The server certificate is issued for a specific private IP and is valid for 365 days. Reserve a stable address if the hotspot supports it. Address change or expiry requires certificate reprovisioning. This workflow creates a temporary signing key on the Mac and discards it after issuance. Remove the old trust profile when retiring or replacing the certificate authority. Unattended recovery after an address change remains a zero-touch release gap.

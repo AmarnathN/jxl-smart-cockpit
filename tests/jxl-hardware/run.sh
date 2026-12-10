@@ -24,3 +24,5 @@ qrjar=apps/jxl-companion/libs/zxing-core-3.5.3.jar
     -storetype PKCS12 -keystore "$out/tls.p12" -storepass test-only >/dev/null
 "$jdk/bin/javac" --release 8 -d "$out" apps/jxl-companion/src/dev/jxl/companion/ServerIdentityKeyManager.java tests/jxl-hardware/TlsKeyChecks.java
 "$jdk/bin/java" -ea -cp "$out" dev.jxl.companion.TlsKeyChecks "$out/tls.p12"
+"$jdk/bin/javac" --release 8 -cp "$out" -d "$out" apps/jxl-companion/src/dev/jxl/companion/BrowserDashboard.java tests/jxl-hardware/BrowserDashboardChecks.java
+"$jdk/bin/java" -ea -cp "$out" dev.jxl.companion.BrowserDashboardChecks
