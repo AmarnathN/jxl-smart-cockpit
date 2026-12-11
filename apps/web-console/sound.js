@@ -26,6 +26,19 @@ function slider(parent, label, limit, change) {
   return function (value, text) { input.value = value; output.textContent = text; input.setAttribute('aria-valuetext', text); };
 }
 
+// The plot compares configured band gains. Each column represents a filter
+// setting; it is independent of audio signal level and playback state.
+var plotBands = hz.map(function (frequency) {
+  var column = document.createElement('div');
+  var bar = document.createElement('i');
+  var caption = document.createElement('span');
+  caption.textContent = frequency >= 1000 ? frequency / 1000 + 'k' : String(frequency);
+  column.appendChild(bar);
+  column.appendChild(caption);
+  byId('bandPlot').appendChild(column);
+  return bar;
+});
+
 var bandViews = hz.map(function (frequency, i) { return slider('bands',
   frequency >= 1000 ? frequency/1000 + ' kHz' : frequency + ' Hz', 6,
   function (value) { bands[i] = value; preset = 'Custom'; }); });
@@ -47,7 +60,14 @@ function render() {
   Array.prototype.forEach.call(byId('presets').children, function (button) {
     button.setAttribute('aria-pressed', String(button.textContent === preset));
   });
-  bandViews.forEach(function (view, i) { view(bands[i], bands[i] + ' dB'); });
+  bandViews.forEach(function (view, i) {
+    var value = bands[i];
+    view(value, value + ' dB');
+    var bar = plotBands[i];
+    bar.className = value < 0 ? 'cut' : 'boost';
+    bar.style.top = (50 - Math.max(0, value) * 50 / 6) + '%';
+    bar.style.height = (Math.abs(value) * 50 / 6) + '%';
+  });
   xView(balance, balance ? Math.abs(balance) + (balance < 0 ? ' left' : ' right') : 'Center');
   yView(fade, fade ? Math.abs(fade) + (fade < 0 ? ' rear' : ' front') : 'Center');
   byId('marker').style.left = (50 + 11*balance) + '%';
@@ -107,6 +127,7 @@ byId('file').onchange = function (event) {
   if (objectUrl) URL.revokeObjectURL(objectUrl);
   objectUrl = URL.createObjectURL(file);
   audio.src = objectUrl;
+  byId('fileControls').hidden = false;
   byId('track').textContent = file.name;
   byId('play').disabled = false;
 };

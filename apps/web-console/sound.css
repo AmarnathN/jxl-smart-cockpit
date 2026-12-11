@@ -18,3 +18,51 @@ button,.file{min-height:56px;margin:3px}.buttons,.player,.heading{gap:0}
 .bands .range{width:18%}.range{display:block}.range output{float:right}.range input{display:block;clear:both}
 button:focus,input:focus{outline:2px solid #a8e5cb}
 @media(max-width:650px){main{padding:14px}.overview{display:block}.directions{width:100%;margin-top:12px}.grid>section{width:100%}.bands .range{width:47%}.clock h1{font-size:44px}}
+
+/* Local audio uses the same palette as the current cockpit theme. */
+#media .local-volume { display: flex; align-items: center; flex-wrap: wrap; }
+.local-volume .volume-label { flex: 1 1 12rem; }
+.local-volume #level { font-size: 1.7rem; margin-left: .35rem; }
+#media .sound-workspace { align-items: flex-start; justify-content: space-between; }
+#media .sound-workspace > section { width: 100%; min-width: 0; }
+#media .eq .heading output { padding: .35em .8em; border-radius: 2em; background: var(--selected); color: var(--accent); }
+#media #presets { margin: 12px 0 20px; }
+#presets button { min-width: 0; min-height: 44px; padding: .6em .9em; border-radius: 2em; }
+#media .bands { display: flex; margin: 0 -7px; justify-content: flex-start; }
+#media .bands .range { flex: 1 1 9rem; min-width: 0; padding: 4px 7px; }
+#media .range output { margin-left: .25em; }
+#media .range input { cursor: pointer; }
+#media .eq-meter { display: flex; align-items: stretch; margin: 0 0 28px; padding: 12px 8px 20px; border-radius: 12px; background: var(--base); }
+.eq-scale { width: 3.8em; padding-right: 8px; text-align: right; display: flex; flex-direction: column; justify-content: space-between; font-size: .75rem; color: var(--sub); font-variant-numeric: tabular-nums; }
+#bandPlot { display: flex; flex: 1; min-width: 0; height: 5.5rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); position: relative; }
+#bandPlot:before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--sub); }
+#bandPlot > div { position: relative; flex: 1; min-width: 0; text-align: center; }
+#bandPlot i { display: block; position: absolute; left: 32%; right: 32%; min-height: 2px; background: var(--accent); border-radius: 3px; }
+#bandPlot i.cut { background: #e7b782; }
+.day #bandPlot i.cut { background: #915723; }
+#bandPlot span { position: absolute; top: 100%; left: 0; right: 0; margin-top: 2px; font-size: .75rem; color: var(--sub); }
+#media .zone { height: 9rem; margin: 20px 0; border-color: var(--line); border-radius: 18px; background-color: var(--base); color: var(--sub); }
+.zone > span:not(#marker) { position: absolute; font-weight: 600; font-size: .72rem; padding: .2em; background-color: var(--base); }
+.zone-front, .zone-rear { left: 50%; transform: translateX(-50%); }
+.zone-front { top: 1px; } .zone-rear { bottom: 1px; }
+.zone-left, .zone-right { top: 50%; transform: translateY(-50%); }
+.zone-left { left: 4px; } .zone-right { right: 4px; }
+.zone #marker { border: 2px solid var(--base); box-shadow: 0 0 0 1px var(--accent); }
+#sound #observedVolume { font-size: 1.5rem; font-weight: 600; margin: .5em 0; color: var(--ink); }
+#sound #simulationFields > div { padding: .5rem 0; border-top: 1px solid var(--line); }
+#sound .local-monitor p, #soundSetup p { max-width: 45ch; }
+@media (min-width: 950px) {
+  #media .sound-workspace > .spatial-mixer { width: 37%; }
+  #media .sound-workspace > .eq { width: 62%; }
+  #media .bands .range { flex-basis: 31%; }
+  #sound { display: flex; align-items: flex-start; flex-wrap: wrap; }
+  #sound > section { flex: 1 1 25rem; min-width: 0; }
+  #sound > .local-monitor { flex: 0 1 32%; margin-left: 12px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #media .zone, #bandPlot { height: 5rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #bandPlot i { transition: height 120ms ease-out, top 120ms ease-out; }
+  .zone #marker { transition: left 120ms ease-out, top 120ms ease-out; }
+}

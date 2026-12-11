@@ -1,0 +1,51 @@
+#vehicle { max-width: 80rem; margin: 0 auto; }
+#vehicle section { border: 1px solid var(--line); }
+#vehicle .recording-intro { padding: 1.6rem; }
+#vehicle .recording-source { color: var(--accent); font-size: .82rem; font-weight: 650; }
+#vehicle h2 { font-size: 2.2rem; line-height: 1.08; margin: .45rem 0; }
+#vehicle p { line-height: 1.5; margin: .55rem 0; }
+#recordingImport { border-top: 1px solid var(--line); margin-top: 1.1rem; }
+#recordingImport summary { padding: .95rem 0; cursor: pointer; font-weight: 650; }
+#recordingImport summary:focus, #recordingJson:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+#recordingForm label, #recordingBoard label { font-size: .9rem; font-weight: 600; }
+#recordingJson, #recordingSensor {
+  background: var(--base); color: var(--ink); border: 1px solid var(--line);
+  padding: .65rem; border-radius: .7rem; font: inherit; display: block; width: 100%; margin: .45rem 0 .65rem;
+}
+#recordingJson { resize: vertical; min-height: 3.5rem; max-height: 10rem; box-sizing: border-box; }
+.recording-actions, .recording-heading { display: flex; flex-wrap: wrap; align-items: center; }
+.recording-actions button { background: var(--accent); color: var(--base); margin-right: .8rem; }
+#recordingError { color: var(--ink); border-left: .2rem solid var(--accent); padding-left: .6rem; }
+.recording-heading { justify-content: space-between; }
+.recording-instruments { display: flex; flex-direction: column; padding-top: 1rem; }
+.recording-readout { min-width: 0; }
+.recording-value { margin: .6rem 0 .2rem; font-variant-numeric: tabular-nums; }
+.recording-value strong { font-size: 2.7rem; font-weight: 600; letter-spacing: -.06em; overflow-wrap: break-word; }
+.recording-value span, #recordingTime, #recordingSource { color: var(--sub); }
+.recording-plot { min-width: 0; background: var(--base); padding: 1rem; border-radius: 1rem; margin-top: .7rem; }
+.recording-scale, .recording-span { display: flex; justify-content: space-between; color: var(--sub); font: .83rem/1.3 system-ui,sans-serif; }
+.recording-span { margin-bottom: .7rem; }
+#recordingChart { display: block; width: 100%; height: 8rem; color: var(--accent); cursor: crosshair; }
+#recordingChart path, #recordingChart line { fill: none; vector-effect: non-scaling-stroke; }
+.recording-grid { stroke: var(--line); }
+#recordingTrace { stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+#recordingCursor { stroke: var(--sub); stroke-dasharray: 3 4; }
+#recordingPoint { fill: currentColor; }
+#recordingSample { width: 100%; margin: 0; min-height: 44px; accent-color: var(--accent); }
+#recordingOrdinal { margin-left: .5em; color: var(--sub); }
+@media (min-width: 51rem), (min-width: 40rem) and (max-height: 31rem) {
+  #vehicle .recording-instruments { flex-direction: row; align-items: center; }
+  .recording-readout { flex: 1; }
+  .recording-plot { flex: 2; margin: 0 0 0 1.5rem; }
+}
+@media (min-width: 68rem) {
+  #vehicle .recording-intro { display: flex; flex-wrap: wrap; align-items: flex-start; }
+  .recording-intro > div { flex: 1; padding-right: 2rem; }
+  #recordingImport { flex: 1; border-top: 0; margin-top: 0; }
+  #recordingError { width: 100%; }
+}
+@media (max-width: 30rem) {
+  #vehicle .recording-intro, #vehicle #recordingBoard { padding: 1.05rem; }
+  #vehicle h2 { font-size: 1.75rem; }
+}
+#recordingChart { touch-action: pan-y; }

@@ -1,0 +1,43 @@
+/* Scoped to the destination composer and the local app directory. */
+#navigation .destination-panel, #apps .app-directory {
+  width: 100%; max-width: 68rem; margin: 1rem auto;
+}
+#navigation .destination-panel {
+  display: flex; align-items: stretch; overflow: hidden;
+  padding: 0; border: 1px solid var(--line);
+}
+#navigation .destination-form { flex: 1 1 60%; min-width: 0; padding: 1.5rem; }
+#navigation .directions { margin: 0; padding: 1rem 0 0; }
+#navigation .directions input[type=text] { font-size: 1rem; }
+#navigation .destination-art {
+  flex: 1 1 40%; min-height: 12rem; background: #173b40 url(compass.svg) center / cover no-repeat;
+}
+#apps .app-directory { padding: 0; background: transparent; }
+#apps .launch-grid { display: flex; flex-wrap: wrap; margin: .75rem -.35rem 0; }
+#apps .launch-grid a {
+  box-sizing: border-box; flex: 1 1 43%; min-width: 0; margin: .35rem;
+  display: flex; align-items: center; min-height: 5.5rem; padding: 1rem;
+  border: 1px solid var(--line); border-radius: 1rem;
+  background: var(--surface); color: var(--ink); font-weight: 600; text-decoration: none;
+}
+#apps .launch-mark {
+  flex: none; width: 2.5rem; height: 2.5rem; margin-right: .8rem; line-height: 2.5rem;
+  border-radius: .7rem; color: var(--accent); background: var(--selected); text-align: center;
+}
+#apps .launch-grid a span:last-child { margin-left: auto; padding-left: .5rem; color: var(--sub); }
+#apps .launch-grid a:hover, #apps .launch-grid a:focus { border-color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  #apps .launch-grid a { transition: transform .16s ease-out, border-color .16s ease-out; }
+  #apps .launch-grid a:active { transform: scale(.985); }
+}
+@media (max-width: 42rem) {
+  #navigation .destination-panel { flex-direction: column-reverse; }
+  #navigation .destination-form, #navigation .destination-art { flex: none; }
+  #navigation .destination-art { height: 5rem; min-height: 0; background-position: 55% 38%; }
+  #apps .launch-grid a { flex-basis: 90%; min-height: 3.75rem; }
+}
+@media (max-height: 30rem) {
+  #navigation .destination-art { display: none; }
+  #navigation .destination-form { padding: 1rem; }
+  #apps .launch-grid a { min-height: 3.75rem; padding: .6rem .9rem; }
+}

@@ -79,7 +79,7 @@ final class BrowserDashboard {
         boolean originOk = req.header("origin") == null || ("https://" + host).equals(req.header("origin"));
         if (host.equals(req.header("host")) && originOk) {
             String path = req.target;
-            if ("GET".equals(req.method) && path.matches("/(|index\\.html|(sound|cockpit)\\.css|(dashboard|companion|sound)\\.js|(compass|record)\\.svg)")) {
+            if ("GET".equals(req.method) && path.matches("/(|index\\.html|(sound|cockpit|destinations|vehicle)\\.css|(dashboard|companion|sound|vehicle)\\.js|(compass|record)\\.svg)")) {
                 String file = path.equals("/") ? "index.html" : path.substring(1);
                 type = file.endsWith(".js") ? "application/javascript" : file.endsWith(".css") ? "text/css"
                         : file.endsWith(".svg") ? "image/svg+xml" : "text/html; charset=utf-8";

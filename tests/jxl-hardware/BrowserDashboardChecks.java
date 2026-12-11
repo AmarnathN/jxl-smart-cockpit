@@ -43,6 +43,10 @@ public final class BrowserDashboardChecks {
     public static void main(String[] args) throws Exception {
         String header="X-Cockpit-Web: 1\r\n";
         assert call("GET /",HOST,"").endsWith("index.html");
+        for (String file : new String[]{"vehicle.css", "vehicle.js", "destinations.css"}) {
+            assert call("GET /" + file, HOST, "").endsWith(file);
+        }
+        assert call("GET /private.js", HOST, "").startsWith("HTTP/1.1 403");
         assert call("GET /../secret",HOST,"").startsWith("HTTP/1.1 403");
         assert call("GET /","example.com","").startsWith("HTTP/1.1 403");
         assert call("POST /web/session",HOST,"").startsWith("HTTP/1.1 403");
@@ -69,6 +73,8 @@ public final class BrowserDashboardChecks {
         assert call("GET /v2/state",HOST,header+cookie).contains("session_required");
         assert call("GET /v2/state",HOST,bearer).contains("\"protocol\":2");
         assert call("POST /v2/parked/STEP_UP/30",HOST,bearer).startsWith("HTTP/1.1 403");
+        for (String dsp : new String[]{"EQ_PRESET", "BALANCE", "FADER"})
+            assert call("POST /v2/command/"+dsp,HOST,bearer).startsWith("HTTP/1.1 403");
         assert call("POST /v2/command/STEP_UP",HOST,bearer).startsWith("HTTP/1.1 403");
         assert call("POST /v2/command/VOLUME",HOST,bearer+"X-Cockpit-Sequence: 1\r\n").startsWith("HTTP/1.1 200");
         assert call("POST /v2/command/VOLUME",HOST,bearer+"X-Cockpit-Sequence: 1\r\n").contains("replayed");

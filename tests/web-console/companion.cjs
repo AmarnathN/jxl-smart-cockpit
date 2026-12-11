@@ -27,6 +27,13 @@ function start(local) {
 }
 const markup=fs.readFileSync(__dirname+'/../../apps/web-console/index.html','utf8');
 assert.match(markup, /<a\b[^>]*id="openLocal"[^>]*target="_self"/);
+const mediaPage=markup.match(/<article class="page" id="media"[^>]*>([\s\S]*?)<\/article>/)[1];
+const carSoundPage=markup.match(/<article class="page" id="sound"[^>]*>([\s\S]*?)<\/article>/)[1];
+for(const id of ['up','down','mute','axes','presets']) {
+  assert.ok(mediaPage.includes('id="'+id+'"'));
+  assert.ok(!carSoundPage.includes('id="'+id+'"'));
+  assert.ok(!markup.match(/<footer>([\s\S]*?)<\/footer>/)[1].includes('id="'+id+'"'));
+}
 const hosted=start(false);
 assert.equal(hosted.requests.length,0);
 const ip=hosted.nodes.webIp, link=hosted.nodes.openLocal;
@@ -71,7 +78,9 @@ last().reply(200,{session:'b'.repeat(43)});
 assert.equal(last().path,'/v2/state');
 const state={protocol:2,connected:true,authorization:'trusted_session',level:7,fresh:true,volumeAgeMs:50,busy:false,muted:false,
  trialBaseline:6,trialCanRestore:true,capabilities:[{id:'VOLUME',write:false,available:true}]};
-last().reply(200,state);
+last().reply(200,{...state,cockpitControls:{mode:'hardware',schema:1,revision:2,
+ controls:['preset','balance','fade'].map(id=>({id,qualifiedWrite:true,value:3}))}});
+assert.equal(n.simulationFields.children.length,0);
 assert.equal(n.linkStatus.textContent,'JXL connected');
 assert.equal(n.liveLevel.textContent,'JXL volume 7');
 assert.equal(n.trials.children[0].textContent,'Restore baseline 6');
@@ -83,7 +92,7 @@ s.run(250);
 last().reply(200,{...state,trialBaseline:-1,level:6,lastCommand:{id:'sample-id',phase:'observed'}});
 assert.match(n.commandReceipt.textContent,/observed/);
 s.run(6000);
-assert.equal(n.liveLevel.hidden,true);
+assert.equal(n.liveLevel.textContent,'JXL volume unavailable');
 assert.equal(n.trials.children.length,0);
 s.run(3000);
 last().reply(401,{error:'session_required'});

@@ -27,13 +27,16 @@
   el('launchLocal').hidden = true;
   el('localSetup').hidden = false;
   el('jxlSound').hidden = false;
+  el('soundSetup').hidden = true;
   var session = '', seq = 0, epoch = 0, timer, lease, busy = false, needsPair = false;
   var snapshot = null, received = 0, lastId = '', activeRequest = null;
   function invalidate() {
     clearTimeout(lease);
     snapshot = null;
     el('reads').textContent = el('trials').textContent = el('simulationFields').textContent = '';
-    el('liveLevel').hidden = true;
+    el('liveLevel').hidden = false;
+    el('liveLevel').textContent = 'JXL volume unavailable';
+    el('hardwareNote').textContent = '';
     el('observedVolume').textContent = 'Waiting for current JXL state';
   }
   function status(text) { el('linkStatus').textContent = el('pairStatus').textContent = text; }
@@ -248,7 +251,7 @@
     });
     if (lastId && data.lastCommand && data.lastCommand.id===lastId)
       el('commandReceipt').textContent='Command '+lastId+' · '+data.lastCommand.phase;
-    el('hardwareNote').textContent = sim ? '' : 'Routine amplifier writes, hardware EQ and speaker zones await qualification.';
+    el('hardwareNote').textContent = sim ? '' : 'Car volume and mute are read-only in normal use. Car EQ, balance and fader controls are unavailable.';
   }
   document.addEventListener('visibilitychange',function () {
     if (document.hidden) { stop();status('Suspended'); }

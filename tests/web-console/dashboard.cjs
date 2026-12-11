@@ -8,6 +8,7 @@ const storage = new Map();
 function launch(hash, agent = '') {
   function element() {
     return {value:'',style:{},attributes:{},children:[],listeners:{},
+      focus(){document.activeElement=this;},
       appendChild(el){this.children.push(el);},
       setAttribute(k,v){this.attributes[k]=v;}, getAttribute(k){return this.attributes[k];},
       removeAttribute(k){delete this.attributes[k];},addEventListener(k,v){this.listeners[k]=v;}};
@@ -46,6 +47,35 @@ assert.equal(app.nodes.first.value,'navigation');
 app.location.hash='#unknown';app.window.listeners.hashchange();
 assert.equal(app.nodes.pageTitle.textContent,'Smart Cockpit');
 console.log('Passed web navigation, split editing, preference restoration and route fallback.');
+
+// Expanded panes keep their slot across a resize, route change and reload.
+app.nodes.edit.onclick();
+app.nodes['focus-navigation'].onclick();
+assert.equal(app.nodes['tile-media'].hidden,true);
+assert.equal(app.nodes['focus-navigation'].textContent,'Restore split');
+assert.equal(app.nodes.share.disabled,true);
+app=launch('#home');
+assert.equal(app.nodes['tile-media'].hidden,true);
+app.nodes.edit.onclick();
+app.nodes['focus-navigation'].onclick();
+assert.equal(app.nodes['tile-media'].hidden,false);
+assert.equal(app.nodes.share.disabled,false);
+app.nodes.done.onclick();
+assert.equal(app.nodes.edit.attributes['aria-expanded'],'false');
+app.window.confirm=()=>false;
+app.nodes.edit.onclick();
+assert.equal(app.nodes.editor.hidden,true);
+assert.equal(app.nodes['focus-navigation'].hidden,true);
+app.nodes['focus-navigation'].onclick();
+assert.equal(app.nodes['tile-media'].hidden,false);
+const navKeys = app.nodes.primaryNav.listeners.keydown;
+app.links[0].focus();
+navKeys({key:'ArrowLeft',preventDefault(){}});
+assert.equal(app.document.activeElement,app.links[5]);
+navKeys({key:'Home',preventDefault(){}});
+assert.equal(app.document.activeElement,app.links[0]);
+assert.equal(app.links[0].getAttribute('aria-current'),'page');
+console.log('Passed pane focus, restore, parked editor and keyboard navigation.');
 
 for (const [agent,android] of [['iPad Mobile Safari',false],['Android Chrome/120',true],['Desktop',false]]) {
   const {nodes,shortcuts}=launch('#apps',agent);

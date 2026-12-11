@@ -1,38 +1,78 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Smart Cockpit">
-<title>Smart Cockpit</title><link rel="stylesheet" href="sound.css">
-<link rel="stylesheet" href="cockpit.css"></head><body>
-<nav aria-label="Primary"><a href="#home" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10 4v16m0-8h11"/></svg>Home</a><a href="#media" data-nav="media"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6.5" cy="17.5" rx="2.5" ry="2"/><ellipse cx="17.5" cy="15.5" rx="2.5" ry="2"/></svg>Media</a><a href="#navigation" data-nav="navigation"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m20 4-6.5 16-2.8-7-7-2.8z"/></svg>Navigation</a><a href="#vehicle" data-nav="vehicle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 11 2-6h12l2 6M3 17v-5l2-2h14l2 2v5H3zm2 0v2m14-2v2M6 14h2m8 0h2"/></svg>Vehicle</a><a href="#apps" data-nav="apps"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Apps</a><a href="#settings" data-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h8m5 0h3M4 17h3m5 0h8"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg>Settings</a></nav>
-<main><header><h1 id="pageTitle">Smart Cockpit</h1><button id="edit">Edit layout</button><a id="linkStatus" href="#connection">Standalone</a><span id="date"></span><strong id="clock"></strong></header>
+<title>Smart Cockpit</title><link rel="stylesheet" href="destinations.css"><link rel="stylesheet" href="sound.css">
+<link rel="stylesheet" href="cockpit.css">
+<link rel="stylesheet" href="vehicle.css"></head><body>
+<nav id="primaryNav" aria-label="Primary"><i id="navCursor" aria-hidden="true"></i><a href="#home" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10 4v16m0-8h11"/></svg>Home</a><a href="#media" data-nav="media"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6.5" cy="17.5" rx="2.5" ry="2"/><ellipse cx="17.5" cy="15.5" rx="2.5" ry="2"/></svg>Media</a><a href="#navigation" data-nav="navigation"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m20 4-6.5 16-2.8-7-7-2.8z"/></svg>Navigation</a><a href="#vehicle" data-nav="vehicle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 11 2-6h12l2 6M3 17v-5l2-2h14l2 2v5H3zm2 0v2m14-2v2M6 14h2m8 0h2"/></svg>Vehicle</a><a href="#apps" data-nav="apps"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Apps</a><a href="#settings" data-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h8m5 0h3M4 17h3m5 0h8"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg>Settings</a></nav>
+<main><header><h1 id="pageTitle" tabindex="-1">Smart Cockpit</h1><button id="edit" aria-controls="editor" aria-expanded="false">Edit layout</button><a id="linkStatus" href="#connection">Standalone</a><span id="date"></span><strong id="clock"></strong></header>
 <div id="content">
 <article id="home" class="page">
-<div id="editor" hidden><label>First pane <select id="first"></select></label><label>Second pane <select id="second"></select></label><label>Split <input id="share" aria-label="Split size" type="range" min="30" max="70" value="55"></label><button id="done">Done</button></div>
+<div id="editor" hidden><label>First pane <select id="first"></select></label><label>Second pane <select id="second"></select></label><label>Split <input id="share" aria-label="Split size" type="range" min="30" max="70" value="55"> <output id="splitShare" for="share">55%</output></label><button id="done">Done</button></div>
 <div id="split">
-<section class="tile vinyl" id="tile-media"><small>Media</small><div><h2 id="homeTrack">Ready to play</h2><a class="action" href="#media">Choose music</a><button id="homePlay" hidden>Play</button></div></section>
-<section class="tile atlas" id="tile-navigation"><small>Navigation</small><div><h2>Where to?</h2><a class="action" href="#navigation">Choose destination</a></div></section>
-<section class="tile" id="tile-clock" hidden><small>Clock</small><div><h2 id="largeTime"></h2><p id="largeDate"></p></div></section>
-<section class="tile" id="tile-vehicle" hidden><small>Vehicle</small><div><h2>No OBD readings</h2><a class="action" href="#vehicle">Vehicle status</a></div></section>
+<section class="tile vinyl" id="tile-media"><div class="tile-heading"><small>Media</small><button type="button" class="tile-focus" id="focus-media" hidden>Expand</button></div><div><h2 id="homeTrack">Ready to play</h2><a class="action" href="#media">Choose music</a><button id="homePlay" hidden>Play</button></div></section>
+<section class="tile atlas" id="tile-navigation"><div class="tile-heading"><small>Navigation</small><button type="button" class="tile-focus" id="focus-navigation" hidden>Expand</button></div><div><h2>Where to?</h2><a class="action" href="#navigation">Choose destination</a></div></section>
+<section class="tile" id="tile-clock" hidden><div class="tile-heading"><small>Clock</small><button type="button" class="tile-focus" id="focus-clock" hidden>Expand</button></div><div><h2 id="largeTime"></h2><p id="largeDate"></p></div></section>
+<section class="tile" id="tile-vehicle" hidden><div class="tile-heading"><small>Vehicle</small><button type="button" class="tile-focus" id="focus-vehicle" hidden>Expand</button></div><div><h2>No OBD readings</h2><a class="action" href="#vehicle">Vehicle status</a></div></section>
 </div></article>
 <article class="page" id="media" hidden><section class="player"><div><h2>Listen on this device</h2><p id="track" aria-live="polite">Choose a track to hear your adjustments.</p></div>
 <label class="file">Choose audio<input type="file" id="file" accept="audio/*"></label>
 <button id="play" disabled>Play</button><audio id="audio" preload="metadata"></audio></section>
+<div id="fileControls" hidden><section class="local-volume"><strong class="volume-label">Audio file volume <output id="level"></output><small> / 30</small></strong><button id="down" aria-label="Decrease player volume">−</button><button id="up" aria-label="Increase player volume">+</button><button id="mute" aria-pressed="false">Mute</button></section><div class="grid sound-workspace"><section class="spatial-mixer"><h2>Audio file balance</h2><p>Hear left/right balance. Front/rear is a visual preview.</p>
+<div class="zone" aria-hidden="true"><span class="zone-front">Front</span><span class="zone-left">L</span><span class="zone-right">R</span><span class="zone-rear">Rear</span><span id="marker"></span></div>
+<div id="axes"></div><button id="center">Center position</button></section>
+<section class="eq"><div class="heading"><h2>Audio file equalizer</h2><output id="presetName"></output></div>
+<div class="buttons" id="presets" role="group" aria-label="Audio file equalizer presets"></div>
+<div class="eq-meter" aria-hidden="true"><div class="eq-scale"><span>+6 dB</span><span>0</span><span>−6 dB</span></div><div id="bandPlot"></div></div>
+<div class="bands" id="bands"></div></section></div></div>
 <section><h2>Music apps</h2><div class="buttons"><a class="action" data-launch="youtube" href="https://music.youtube.com/">YouTube Music ↗</a><a class="action" data-launch="spotify" href="https://open.spotify.com/home">Spotify ↗</a><a class="action" data-launch="saavn" href="https://www.jiosaavn.com/">JioSaavn ↗</a></div></section><a class="action" href="#radio">FM radio</a></article>
-<article class="page" id="navigation" hidden><section class="atlas"><h2>Destination</h2>  <form class="directions" id="directions" action="https://www.google.com/maps/dir/" method="get">
+<article class="page" id="navigation" hidden><section class="destination-panel"><div class="destination-form"><h2>Destination</h2>  <form class="directions" id="directions" action="https://www.google.com/maps/dir/" method="get">
     <label for="place">Directions</label><input type="hidden" name="api" value="1">
     <input id="place" name="destination" type="text" required maxlength="200" placeholder="Enter a destination">
     <button id="mapsSubmit" type="submit">Open Maps ↗</button><a id="mapsDirections" class="action" hidden>Open Maps ↗</a>
-  </form></section></article>
+  </form></div><div class="destination-art" aria-hidden="true"></div></section></article>
 <article class="page" id="sound" hidden><section id="jxlSound" hidden><h2 id="soundMode">JXL hardware</h2>
 <p id="observedVolume"></p><div id="reads"></div><div id="trials"></div><div id="simulationFields"></div>
-<p id="commandReceipt" role="status"></p><p id="hardwareNote"></p></section><div class="grid"><section><h2>Speaker position</h2><p>Hear left/right balance. Front/rear is a visual preview.</p>
-<div class="zone"><span id="marker" aria-hidden="true"></span></div>
-<div id="axes"></div><button id="center">Center position</button></section>
-<section class="eq"><div class="heading"><h2>Equalizer</h2><output id="presetName"></output></div>
-<div class="buttons" id="presets"></div><div class="bands" id="bands"></div></section></div></article>
-<article class="page" id="vehicle" hidden><section><h2>Vehicle telemetry</h2><p>No OBD adapter connected to this dashboard.</p></section></article>
-<article class="page" id="apps" hidden><section><h2>Application shortcuts</h2><div class="buttons"><a class="action" data-launch="youtube" href="https://music.youtube.com/">YouTube Music ↗</a><a class="action" data-launch="spotify" href="https://open.spotify.com/home">Spotify ↗</a><a class="action" data-launch="saavn" href="https://www.jiosaavn.com/">JioSaavn ↗</a></div><a class="action" data-launch="maps" href="https://www.google.com/maps/@?api=1&amp;map_action=map">Google Maps ↗</a></section></article>
+<p id="commandReceipt" role="status"></p><p id="hardwareNote"></p></section><section id="soundSetup"><h2>Car speakers</h2><p>Connect to Companion to see car speaker volume and available controls.</p><a class="action" href="#connection">Connection</a></section>
+<section class="local-monitor"><h2>Audio on this device</h2><p>Play an audio file to adjust its five-band equalizer and stereo balance.</p><a class="action" href="#media">Open player</a></section></article>
+<article class="page" id="vehicle" hidden>
+  <section class="recording-intro" aria-labelledby="recordingTitle">
+    <div><small class="recording-source">Vehicle telemetry</small><h2 id="recordingTitle">Recording explorer</h2>
+      <p>Inspect a saved Smart Cockpit recording. Live OBD readings are available in the native app.</p></div>
+    <details id="recordingImport" open><summary>Import a recording</summary>
+      <form id="recordingForm"><label for="recordingJson">Paste the JSON copied from journey history</label>
+        <textarea id="recordingJson" rows="3" spellcheck="false" autocomplete="off"></textarea>
+        <div class="recording-actions"><button type="submit">Open recording</button><small>Processed in this tab</small></div>
+      </form>
+    </details><p id="recordingError" role="alert" hidden></p>
+  </section>
+  <section id="recordingBoard" hidden aria-labelledby="recordingHeading">
+    <div class="recording-heading"><div><small class="recording-source">Imported recording · origin unverified</small>
+      <h2 id="recordingHeading">Signal history</h2><p id="recordingSummary"></p></div>
+      <button id="recordingClose" type="button">Close recording</button></div>
+    <div class="recording-instruments">
+      <div class="recording-readout"><label for="recordingSensor">Sensor</label><select id="recordingSensor"></select>
+        <div class="recording-value"><strong id="recordingValue"></strong> <span id="recordingUnit"></span></div>
+        <time id="recordingTime"></time><p id="recordingSource"></p></div>
+      <div class="recording-plot"><div class="recording-scale"><span id="recordingHigh"></span><span id="recordingLow"></span></div>
+        <svg id="recordingChart" viewBox="-4 -4 608 108" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path class="recording-grid" d="M0 0H600 M0 50H600 M0 100H600"></path>
+          <path id="recordingTrace"></path><line id="recordingCursor" y1="0" y2="100"></line><circle id="recordingPoint" r="3"></circle>
+        </svg><div class="recording-span"><span id="recordingStart"></span><span id="recordingEnd"></span></div>
+        <label for="recordingSample">Inspect sample <output id="recordingOrdinal"></output></label>
+        <input type="range" id="recordingSample" min="0" step="1" value="0">
+      </div></div>
+  </section>
+</article>
+<article class="page" id="apps" hidden>
+<section class="app-directory"><h2>Application shortcuts</h2>
+<div class="launch-grid">
+  <a data-launch="youtube" href="https://music.youtube.com/"><span class="launch-mark" aria-hidden="true">▶</span><span>YouTube Music</span><span aria-hidden="true">↗</span></a>
+  <a data-launch="spotify" href="https://open.spotify.com/home"><span class="launch-mark" aria-hidden="true">♫</span><span>Spotify</span><span aria-hidden="true">↗</span></a>
+  <a data-launch="saavn" href="https://www.jiosaavn.com/"><span class="launch-mark" aria-hidden="true">♪</span><span>JioSaavn</span><span aria-hidden="true">↗</span></a>
+  <a data-launch="maps" href="https://www.google.com/maps/@?api=1&amp;map_action=map"><span class="launch-mark" aria-hidden="true">⌖</span><span>Google Maps</span><span aria-hidden="true">↗</span></a>
+</div></section></article>
 <article class="page" id="settings" hidden>
   <div class="preferences">
     <section aria-labelledby="appearanceTitle">
@@ -70,5 +110,5 @@
 <p id="setupMessage" role="status"></p></section></article>
 <article class="page" id="radio" hidden><section><h2>FM radio</h2><p>The JXL tuner is unavailable in this browser.</p></section></article>
 </div>
-<footer><a id="liveLevel" hidden href="#sound" class="action"></a><strong class="volume-label">Player volume <output id="level"></output><small> / 30</small></strong><button id="down" aria-label="Decrease player volume">−</button><button id="up" aria-label="Increase player volume">+</button><button id="mute" aria-pressed="false">Mute</button><a href="#sound" class="action">Sound</a></footer>
-</main><script src="sound.js" defer></script><script src="dashboard.js" defer></script><script src="companion.js" defer></script></body></html>
+<footer><a id="liveLevel" hidden href="#sound" class="action"></a><a href="#sound" class="action">Car sound</a></footer>
+</main><script src="sound.js" defer></script><script src="dashboard.js" defer></script><script src="vehicle.js" defer></script><script src="companion.js" defer></script></body></html>
